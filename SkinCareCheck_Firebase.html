@@ -1,0 +1,865 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>SkinCareCheck</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap">
+<style>
+/* Layout: sisi pengguna = satu kolom lebar 980px dengan stepper; sisi admin = sidebar + konten (sidebar menjadi tab horizontal di layar sempit). Warna dan suasana mengikuti slide Identitas Visual: pink, blush, sage, mint, putih. */
+:root{
+  --pink:#d96b7c; --pink-ink:#9c3a4c; --blush:#fae3e5; --sage:#5f8468; --sage-ink:#3f5f49; --mint:#e2ece1;
+  --bg:#fff5f3; --card:#fffaf9; --fg:#2d3f37; --muted:#66756d; --line:#ecd6d6; --on-sage:#ffffff; --on-pink:#ffffff;
+  --warn:#a8741a; --warn-bg:#fbe9c4; --bad:#b4413c; --good:#3f7a4f;
+  --display:'Bricolage Grotesque','Trebuchet MS',system-ui,sans-serif;
+  --body:'Plus Jakarta Sans',system-ui,-apple-system,'Segoe UI',sans-serif;
+  --shadow:0 6px 24px rgba(156,58,76,.08);
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --pink:#e88a99; --pink-ink:#f3b5bf; --blush:#3a2a30; --sage:#7fa889; --sage-ink:#a9cdb2; --mint:#26332c;
+  --bg:#1b2420; --card:#222d28; --fg:#eef3ef; --muted:#a2b2a9; --line:#364540; --on-sage:#13201a; --on-pink:#2a1217;
+  --warn:#e8b857; --warn-bg:#41361c; --bad:#ec8c86; --good:#8ccd9c; --shadow:0 6px 24px rgba(0,0,0,.35);color-scheme:dark}}
+:root[data-theme="dark"]{
+  --pink:#e88a99; --pink-ink:#f3b5bf; --blush:#3a2a30; --sage:#7fa889; --sage-ink:#a9cdb2; --mint:#26332c;
+  --bg:#1b2420; --card:#222d28; --fg:#eef3ef; --muted:#a2b2a9; --line:#364540; --on-sage:#13201a; --on-pink:#2a1217;
+  --warn:#e8b857; --warn-bg:#41361c; --bad:#ec8c86; --good:#8ccd9c; --shadow:0 6px 24px rgba(0,0,0,.35);color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--fg);font:15px/1.55 var(--body);padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:0}
+h1,h2,h3{font-family:var(--display);line-height:1.15;margin:0;text-wrap:balance;letter-spacing:-.01em}
+h1{font-size:clamp(28px,5.5vw,44px);font-weight:700}h2{font-size:clamp(22px,3.6vw,28px);font-weight:700}h3{font-size:17px;font-weight:700}
+p{margin:0}
+button,input,select,textarea{font:inherit;color:inherit}
+a{color:var(--sage-ink)}
+:focus-visible{outline:3px solid var(--pink);outline-offset:2px;border-radius:8px}
+.wrap{max-width:980px;margin:0 auto}
+.eyebrow{font-size:12px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--sage-ink)}
+.muted{color:var(--muted)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:0;border-radius:999px;padding:12px 22px;font-weight:700;cursor:pointer;background:var(--sage);color:var(--on-sage);text-decoration:none;min-height:44px}
+.btn:hover{filter:brightness(1.06)}
+.btn.pink{background:var(--pink);color:var(--on-pink)}
+.btn.ghost{background:transparent;color:var(--fg);box-shadow:inset 0 0 0 1.5px var(--line)}
+.btn.sm{padding:7px 14px;min-height:34px;font-size:13px}
+.btn[disabled]{opacity:.5;cursor:not-allowed}
+.ic{width:18px;height:18px;flex:none;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.card{background:var(--card);border-radius:22px;padding:22px;box-shadow:var(--shadow)}
+.pill{display:inline-block;padding:3px 11px;border-radius:999px;font-size:12px;font-weight:700;background:var(--mint);color:var(--sage-ink)}
+.pill.pk{background:var(--blush);color:var(--pink-ink)}.pill.wr{background:var(--warn-bg);color:var(--warn)}
+.grid{display:grid;gap:16px}
+.topbar{display:flex;align-items:center;gap:12px;padding-block:14px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:10px;text-decoration:none;color:var(--fg);font-family:var(--display);font-weight:700;font-size:20px}
+.brand b{color:var(--pink)}
+.nav{margin-left:auto;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.tbtn{border:0;background:transparent;cursor:pointer;padding:8px;border-radius:50%;color:var(--muted);min-width:40px;min-height:40px}
+/* splash + onboarding */
+.stage{display:grid;grid-template-columns:1fr 1fr;gap:32px;align-items:center;padding-block:28px 48px}
+.blobart{position:relative;aspect-ratio:1;max-width:100%;display:grid;place-items:center}
+.blobart::before{content:"";position:absolute;inset:6%;background:var(--blush);border-radius:58% 42% 55% 45%/48% 56% 44% 52%}
+.blobart::after{content:"";position:absolute;width:38%;aspect-ratio:1;left:-2%;bottom:6%;background:var(--mint);border-radius:50%}
+.blobart svg{position:relative;z-index:1;width:78%;height:auto}
+.dots{display:flex;gap:8px}.dots i{width:9px;height:9px;border-radius:50%;background:var(--line)}.dots i.on{background:var(--pink);width:24px;border-radius:9px}
+.slide-body{display:grid;gap:14px;min-height:150px}
+/* steps */
+.steps{display:flex;gap:8px;flex-wrap:wrap;padding-block:8px 18px}
+.step{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:700;color:var(--muted)}
+.step span{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;background:var(--line);color:var(--fg)}
+.step.on{color:var(--fg)}.step.on span{background:var(--pink);color:var(--on-pink)}.step.done span{background:var(--sage);color:var(--on-sage)}
+.step+.step::before{content:"";width:22px;height:2px;background:var(--line);margin-right:4px}
+/* forms */
+label.f{display:grid;gap:6px;font-weight:600;font-size:13px}
+.in{border:1.5px solid var(--line);background:var(--bg);border-radius:14px;padding:11px 14px;width:100%;min-height:44px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{position:relative}
+.chip input{position:absolute;opacity:0;inset:0;cursor:pointer;margin:0}
+.chip span{display:inline-block;padding:8px 15px;border-radius:999px;border:1.5px solid var(--line);background:var(--bg);font-weight:600;font-size:13.5px}
+.chip input:checked+span{background:var(--sage);border-color:var(--sage);color:var(--on-sage)}
+.chip input:focus-visible+span{outline:3px solid var(--pink);outline-offset:2px}
+.fieldset{display:grid;gap:8px;border:0;padding:0;margin:0}
+.fieldset legend{font-weight:700;font-size:13px;padding:0;margin-bottom:6px}
+.err{background:var(--warn-bg);color:var(--warn);border-radius:14px;padding:10px 14px;font-weight:600;font-size:14px}
+.drop{border:2px dashed var(--line);border-radius:20px;padding:20px;display:grid;gap:12px;justify-items:center;text-align:center;background:var(--bg)}
+.drop img{width:170px;height:170px;object-fit:cover;border-radius:18px;box-shadow:var(--shadow)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+.tile{display:grid;gap:2px;padding:12px 14px;border-radius:14px;background:var(--mint);color:var(--sage-ink)}
+.tile b{font-size:24px;font-family:inherit}
+.kand{display:flex;flex-wrap:wrap;gap:4px}
+@media(max-width:640px){.two{grid-template-columns:1fr}}
+
+/* result */
+.hasil-head{display:grid;grid-template-columns:auto 1fr auto;gap:20px;align-items:center}
+.hasil-head img,.avatar{width:110px;height:110px;border-radius:20px;object-fit:cover;background:var(--blush);display:grid;place-items:center}
+.ring{--p:70;width:104px;aspect-ratio:1;border-radius:50%;background:conic-gradient(var(--sage) calc(var(--p)*1%),var(--mint) 0);display:grid;place-items:center}
+.ring b{width:80%;aspect-ratio:1;border-radius:50%;background:var(--card);display:grid;place-items:center;font-family:var(--display);font-size:24px}
+.metrics{display:grid;grid-template-columns:repeat(auto-fit,minmax(138px,1fr));gap:12px}
+.metric{background:var(--bg);border-radius:16px;padding:14px;display:grid;gap:8px}
+.bar{height:8px;border-radius:8px;background:var(--mint);overflow:hidden}.bar i{display:block;height:100%;background:var(--sage);border-radius:8px}
+.bar.hi i{background:var(--pink)}
+.prods{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:14px}
+.prod{background:var(--card);border-radius:20px;padding:16px;display:grid;gap:10px;align-content:start;box-shadow:var(--shadow)}
+.thumb{height:96px;border-radius:14px;display:grid;place-items:center;background:var(--mint)}
+.thumb svg{height:76px;width:auto}
+.kand{display:flex;flex-wrap:wrap;gap:6px}
+.tiny{font-size:12.5px}
+.empty{text-align:center;padding:36px 16px;display:grid;gap:10px;justify-items:center}
+/* admin */
+.adm{display:grid;grid-template-columns:220px minmax(0,1fr);gap:22px;padding-block:8px 48px;align-items:start}
+.side{background:var(--mint);border-radius:22px;padding:14px;display:grid;gap:4px;position:sticky;top:12px}
+.side a{display:flex;gap:10px;align-items:center;padding:10px 12px;border-radius:12px;text-decoration:none;color:var(--fg);font-weight:600}
+.side a.on{background:var(--sage);color:var(--on-sage)}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px}
+.tile{border-radius:18px;padding:16px;display:grid;gap:2px}
+.tile b{font-family:var(--display);font-size:30px;font-variant-numeric:tabular-nums}
+.t1{background:var(--blush)}.t2{background:var(--mint)}.t3{background:var(--warn-bg)}.t4{background:var(--card);box-shadow:inset 0 0 0 1.5px var(--line)}
+.hrow{display:grid;grid-template-columns:110px 1fr 34px;gap:10px;align-items:center;font-size:13px;font-weight:600}
+.hrow .bar{height:12px}.hrow span:last-child{text-align:right;font-variant-numeric:tabular-nums}
+.donutbox{display:flex;gap:18px;align-items:center;flex-wrap:wrap}
+.legend{display:grid;gap:6px;font-size:13px}.legend i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:8px}
+.tw{overflow-x:auto}
+table{border-collapse:collapse;width:100%;min-width:560px}
+th{font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);text-align:left;padding:8px 10px}
+td{padding:10px;border-top:1px solid var(--line);vertical-align:top;font-size:14px}
+.acts{display:flex;gap:6px;white-space:nowrap}
+.login{max-width:420px;margin:28px auto 56px;display:grid;gap:14px}
+.sect{display:grid;gap:14px;margin-top:22px}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.spacer{flex:1}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(20px + env(safe-area-inset-bottom,0px));background:var(--fg);color:var(--bg);padding:10px 18px;border-radius:999px;font-weight:600;z-index:20;max-width:90vw}
+.foot{padding-block:20px 34px;color:var(--muted);font-size:12.5px;text-align:center}
+@media (max-width:760px){
+  .stage,.two{grid-template-columns:1fr}
+  .blobart{max-width:300px;margin:0 auto;order:-1}
+  .adm{grid-template-columns:1fr}
+  .side{position:static;display:flex;overflow-x:auto;padding:8px}
+  .side a{white-space:nowrap}
+  .hasil-head{grid-template-columns:auto 1fr}.hasil-head .ring{grid-column:1/-1;justify-self:start}
+}
+@media (prefers-reduced-motion:no-preference){.view{animation:in .35s ease both}@keyframes in{from{opacity:.4;transform:translateY(6px)}}}
+
+/* model AI */
+.ai{display:grid;gap:8px;text-align:left;width:100%;background:var(--card);border-radius:16px;padding:12px 14px;box-shadow:inset 0 0 0 1.5px var(--line)}
+.ai .bar{height:7px}
+.code{background:var(--bg);border-radius:14px;padding:14px;overflow:auto;max-height:340px;font:12px/1.5 ui-monospace,SFMono-Regular,Menlo,monospace;white-space:pre;tab-size:2}
+details.how summary{cursor:pointer;font-weight:700;min-height:34px;display:flex;align-items:center}
+.spin{display:inline-block;width:14px;height:14px;border-radius:50%;border:2px solid var(--line);border-top-color:var(--pink);vertical-align:-2px;margin-right:6px}
+@media (prefers-reduced-motion:no-preference){.spin{animation:sp .8s linear infinite}@keyframes sp{to{transform:rotate(360deg)}}}
+</style>
+
+<div class="wrap" id="app"></div>
+<div id="toast-host"></div>
+
+<script>
+(function(){
+'use strict';
+/* ---------- ikon & logo ---------- */
+var P={home:'M3 11l9-8 9 8v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z',search:'M11 19a8 8 0 1 0 0-16 8 8 0 0 0 0 16zM21 21l-4.3-4.3',leaf:'M5 19c0-9 5-14 15-14 0 10-5 15-14 15M5 19l7-7',box:'M21 8l-9-5-9 5v8l9 5 9-5zM3 8l9 5 9-5M12 13v8',flask:'M9 3h6M10 3v6L4.5 19a1.5 1.5 0 0 0 1.3 2h12.4a1.5 1.5 0 0 0 1.3-2L14 9V3',list:'M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01',out:'M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9',plus:'M12 5v14M5 12h14',edit:'M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z',trash:'M3 6h18M8 6V4h8v2M6 6l1 15h10l1-15',cam:'M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2zM12 17a4 4 0 1 0 0-8 4 4 0 0 0 0 8z',up:'M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M17 8l-5-5-5 5M12 3v12',check:'M20 6L9 17l-5-5',arrow:'M5 12h14M13 6l6 6-6 6',back:'M19 12H5M11 18l-6-6 6-6',users:'M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM23 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8',shield:'M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z',moon:'M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z',x:'M18 6L6 18M6 6l12 12',brain:'M9 3v2M15 3v2M9 19v2M15 19v2M3 9h2M3 15h2M19 9h2M19 15h2M7 7h10v10H7zM10 11h4v2h-4z',rule:'M4 6h10M4 12h16M4 18h7M17 4l3 2-3 2M14 16l3 3 4-4'};
+function ic(n){return '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="'+P[n]+'"/></svg>'}
+function logo(s){s=s||34;return '<svg width="'+s+'" height="'+s+'" viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="22" fill="#fae3e5"/><path d="M17 33c-4-8-1-19 9-21 5-.8 8 2 7 6-1 3-4 3-4 6 0 4 3 3 3 6-1 4-8 6-15 3z" fill="#d96b7c"/><path d="M26 36c0-9 5-13 14-13 0 8-5 13-12 13" fill="#7fa889"/><path d="M38 9l1.2 3L42 13l-2.8 1L38 17l-1.2-3L34 13l2.8-1z" fill="#d96b7c"/></svg>'}
+function face(){return '<svg viewBox="0 0 300 300" role="img" aria-label="Ilustrasi perawatan wajah"><circle cx="150" cy="150" r="108" fill="#fffaf9" opacity=".7"/><path d="M60 280c4-46 38-70 90-70s86 24 90 70z" fill="#f6b9b9"/><rect x="118" y="196" width="64" height="30" rx="12" fill="#f3c7b4"/><ellipse cx="150" cy="140" rx="54" ry="64" fill="#f8d3c1"/><path d="M92 134c-6-52 28-84 64-82 38 2 58 34 50 80-14-30-44-40-70-38-22 2-38 16-44 40z" fill="#6d4a3d"/><circle cx="150" cy="48" r="22" fill="#6d4a3d"/><path d="M92 112c16-26 76-34 112 0v18c-36-28-76-22-112 0z" fill="#f6a9b6"/><path d="M122 144q8 6 16 0M164 144q8 6 16 0" stroke="#5a3b32" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M138 176q12 9 24 0" stroke="#d96b7c" stroke-width="4" fill="none" stroke-linecap="round"/><circle cx="116" cy="164" r="9" fill="#f29aa8" opacity=".5"/><circle cx="184" cy="164" r="9" fill="#f29aa8" opacity=".5"/><path d="M40 190c16-48 40-62 62-52-6 28-22 52-62 52z" fill="#7fa889"/><path d="M60 214c10-30 22-44 38-52" stroke="#5f8468" stroke-width="3" fill="none"/><circle cx="238" cy="78" r="26" fill="#fffaf9" stroke="#d96b7c" stroke-width="4"/><circle cx="234" cy="74" r="9" fill="none" stroke="#d96b7c" stroke-width="4"/><path d="M241 81l9 9" stroke="#d96b7c" stroke-width="4" stroke-linecap="round"/><path d="M262 150l4 10 10 4-10 4-4 10-4-10-10-4 10-4z" fill="#f29aa8"/></svg>'}
+function bottle(t){var c={Cleanser:'#7fa889',Toner:'#b9d1bd',Serum:'#f29aa8',Moisturizer:'#f6c7cf',Sunscreen:'#f5cf86'}[t]||'#b9d1bd';
+ return '<svg viewBox="0 0 60 90" aria-hidden="true"><rect x="22" y="2" width="16" height="12" rx="4" fill="#5f8468"/><rect x="26" y="12" width="8" height="8" fill="#9ab9a1"/><rect x="12" y="20" width="36" height="66" rx="12" fill="'+c+'"/><rect x="18" y="38" width="24" height="26" rx="6" fill="#fffaf9" opacity=".85"/><path d="M24 51h12M24 57h8" stroke="#5f8468" stroke-width="2.4" stroke-linecap="round"/></svg>'}
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+function $(s,r){return (r||document).querySelector(s)}
+function $$(s,r){return Array.prototype.slice.call((r||document).querySelectorAll(s))}
+
+/* ---------- data (struktur mengikuti ERD) ---------- */
+var KEY='skincarecheck.v1';
+/* ====== FIREBASE ======
+   Isi dengan URL Realtime Database milikmu, contoh:
+   'https://skincarecheck-xxxxx-default-rtdb.asia-southeast1.firebasedatabase.app'
+   Kosongkan ('') = data hanya disimpan di peramban (localStorage). */
+var FB_URL='';
+function seed(){
+ var K=[
+  {id:1,nama:'Niacinamide',fungsi:'Membantu mengontrol minyak dan menyamarkan noda'},
+  {id:2,nama:'Salicylic Acid (BHA)',fungsi:'Membersihkan pori dan membantu mengurangi jerawat'},
+  {id:3,nama:'Hyaluronic Acid',fungsi:'Menarik dan menahan kelembapan di kulit'},
+  {id:4,nama:'Ceramide',fungsi:'Memperkuat lapisan pelindung kulit'},
+  {id:5,nama:'Vitamin C',fungsi:'Mencerahkan dan membantu memudarkan noda hitam'},
+  {id:6,nama:'Centella Asiatica',fungsi:'Menenangkan kulit yang kemerahan atau sensitif'},
+  {id:7,nama:'Zinc Oxide',fungsi:'Filter mineral yang melindungi dari sinar UV'},
+  {id:8,nama:'Retinol',fungsi:'Merangsang pembaruan sel dan menyamarkan garis halus'}];
+ var Pd=[
+  {id:1,nama:'Gentle Foaming Cleanser',jenis:'Cleanser',k:[6,3],ket:'Pembersih wajah lembut tanpa membuat kulit terasa kering.'},
+  {id:2,nama:'Pore Refining Toner',jenis:'Toner',k:[1,2],ket:'Membantu merapikan pori dan menyeimbangkan minyak.'},
+  {id:3,nama:'Acne Care Serum',jenis:'Serum',k:[2,1,6],ket:'Serum untuk kulit berjerawat dan mudah berminyak.'},
+  {id:4,nama:'Hydrating Gel Moisturizer',jenis:'Moisturizer',k:[3,4],ket:'Pelembap ringan yang menjaga kulit tetap lembap.'},
+  {id:5,nama:'Barrier Repair Cream',jenis:'Moisturizer',k:[4,6,3],ket:'Krim penguat skin barrier untuk kulit kering dan sensitif.'},
+  {id:6,nama:'Brightening Serum',jenis:'Serum',k:[5,1],ket:'Membantu mencerahkan dan memudarkan noda hitam.'},
+  {id:7,nama:'UV Protection Sunscreen SPF 50',jenis:'Sunscreen',k:[7,6],ket:'Tabir surya ringan untuk perlindungan harian.'},
+  {id:8,nama:'Night Renewal Serum',jenis:'Serum',k:[8,3],ket:'Serum malam untuk garis halus dan tekstur kulit.'}];
+ var A=[
+  {id:1,k:1,jk:'Berminyak',kondisi:'',masalah:'',kebutuhan:'Mengontrol minyak'},
+  {id:2,k:1,jk:'Kombinasi',kondisi:'',masalah:'',kebutuhan:'Mengontrol minyak'},
+  {id:3,k:2,jk:'',kondisi:'',masalah:'Jerawat',kebutuhan:''},
+  {id:4,k:2,jk:'',kondisi:'',masalah:'Komedo',kebutuhan:''},
+  {id:5,k:2,jk:'',kondisi:'',masalah:'Pori besar',kebutuhan:''},
+  {id:6,k:3,jk:'Kering',kondisi:'',masalah:'',kebutuhan:'Melembapkan'},
+  {id:7,k:3,jk:'',kondisi:'Kurang lembap',masalah:'',kebutuhan:''},
+  {id:8,k:4,jk:'Kering',kondisi:'',masalah:'',kebutuhan:''},
+  {id:9,k:4,jk:'Sensitif',kondisi:'',masalah:'',kebutuhan:''},
+  {id:10,k:5,jk:'',kondisi:'Kusam',masalah:'',kebutuhan:'Mencerahkan'},
+  {id:11,k:5,jk:'',kondisi:'',masalah:'Noda hitam',kebutuhan:''},
+  {id:12,k:6,jk:'Sensitif',kondisi:'',masalah:'',kebutuhan:'Menenangkan'},
+  {id:13,k:6,jk:'',kondisi:'Kemerahan',masalah:'',kebutuhan:''},
+  {id:14,k:7,jk:'',kondisi:'',masalah:'',kebutuhan:'Perlindungan UV'},
+  {id:15,k:8,jk:'',kondisi:'',masalah:'Garis halus',kebutuhan:'Anti penuaan'}];
+ var now=Date.now(),D=864e5;
+ var C=[['Contoh A','Kombinasi',2],['Contoh B','Normal',4],['Contoh C','Kering',7],['Contoh D','Berminyak',11],['Contoh E','Berminyak',16],['Contoh F','Sensitif',24],['Contoh G','Kombinasi',31]].map(function(r,i){return {id:i+1,nama:r[0],jenis:r[1],kondisi:'',masalah:[],kebutuhan:[],skor:70+i*3,waktu:now-r[2]*D,contoh:true,foto:''}});
+ return {kandungan:K,produk:Pd.map(function(p){return {id:p.id,nama:p.nama,jenis:p.jenis,ket:p.ket,aktif:true,k:p.k}}),aturan:A,cek:C,seq:{k:9,p:9,a:16,c:8}};
+}
+var DB;
+function load(){try{var r=localStorage.getItem(KEY);if(r){DB=JSON.parse(r);if(DB&&DB.produk)return}}catch(e){}DB=seed()}
+var SAVE_OK=true;
+function save(){try{localStorage.setItem(KEY,JSON.stringify(DB));SAVE_OK=true}catch(e){SAVE_OK=false}fbPush()}
+load();
+var S={slide:0,draft:{nama:'',jenis:'',kondisi:'',masalah:[],kebutuhan:[]},foto:'',fotoOk:false,fotoErr:'',formErr:'',imp:null,imp2:null,lim:30,last:null,aiRes:null,aiBusy:false,aiErr:'',aiCls:'',aiMsg:'',admin:false,loginErr:'',edit:null,q:'',filter:'Semua'};
+var JENIS=['Normal','Kering','Berminyak','Kombinasi','Sensitif'],KOND=['Sehat','Kusam','Kemerahan','Kurang lembap','Berminyak berlebih'],MASALAH=['Jerawat','Komedo','Noda hitam','Pori besar','Garis halus'],BUTUH=['Melembapkan','Mengontrol minyak','Mencerahkan','Menenangkan','Anti penuaan','Perlindungan UV'],TIPE=['Cleanser','Toner','Serum','Moisturizer','Sunscreen'],REKMAX=7;
+
+/* ---------- mesin pencocokan (aturan_pencocokan) ---------- */
+function ruleMatches(a,c){
+ if(a.jk&&a.jk!==c.jenis)return false;
+ if(a.kondisi&&a.kondisi!==c.kondisi)return false;
+ if(a.masalah&&c.masalah.indexOf(a.masalah)<0)return false;
+ if(a.kebutuhan&&c.kebutuhan.indexOf(a.kebutuhan)<0)return false;
+ return !!(a.jk||a.kondisi||a.masalah||a.kebutuhan);
+}
+function engine(c){
+ var hit={};DB.aturan.forEach(function(a){if(ruleMatches(a,c)){hit[a.k]=(hit[a.k]||0)+1}});
+ var ids=Object.keys(hit).map(Number);
+ var list=DB.produk.filter(function(p){return p.aktif}).map(function(p){
+  var m=p.k.filter(function(k){return hit[k]});
+  return {p:p,m:m,score:m.reduce(function(s,k){return s+hit[k]},0)};
+ }).filter(function(x){return x.m.length}).sort(function(a,b){return b.score-a.score||(b.m.length/b.p.k.length)-(a.m.length/a.p.k.length)||a.p.nama.localeCompare(b.p.nama)});
+ return {kandunganIds:ids,list:list.slice(0,REKMAX),total:list.length};
+}
+function analisis(c){
+ var minyak=({Berminyak:78,Kombinasi:58,Normal:38,Kering:16,Sensitif:30})[c.jenis]||40;
+ if(c.kondisi==='Berminyak berlebih')minyak=Math.min(95,minyak+14);
+ var kering=({Kering:74,Sensitif:52,Normal:26,Kombinasi:34,Berminyak:14})[c.jenis]||30;
+ if(c.kondisi==='Kurang lembap')kering=Math.min(95,kering+18);
+ var pori=20+(c.masalah.indexOf('Pori besar')>=0?40:0)+(c.masalah.indexOf('Komedo')>=0?18:0)+(c.jenis==='Berminyak'?12:0);
+ var noda=14+(c.masalah.indexOf('Noda hitam')>=0?48:0)+(c.masalah.indexOf('Jerawat')>=0?14:0)+(c.kondisi==='Kusam'?10:0);
+ var tekstur=18+(c.masalah.indexOf('Garis halus')>=0?40:0)+(c.masalah.indexOf('Jerawat')>=0?22:0)+(c.kondisi==='Kemerahan'?12:0);
+ function cl(v){return Math.max(5,Math.min(96,Math.round(v)))}
+ var d=[['Kadar minyak',cl(minyak)],['Pori-pori',cl(pori)],['Kekeringan',cl(kering)],['Noda hitam',cl(noda)],['Tekstur kulit',cl(tekstur)]];
+ var avg=d.reduce(function(s,x){return s+x[1]},0)/d.length;
+ return {detail:d,skor:Math.max(35,Math.min(96,Math.round(100-avg*.7)))};
+}
+function ringkasan(c){
+ var t='Kulit '+(c.jenis?c.jenis.toLowerCase():'Anda');
+ if(c.jenisAI)t+=' (terdeteksi dari foto)';
+ if(c.kondisi)t+=' dengan kondisi '+c.kondisi.toLowerCase();
+ t+='.';
+ if(c.masalah.length)t+=' Masalah yang dipilih: '+c.masalah.join(', ').toLowerCase()+'.';
+ if(c.kebutuhan.length)t+=' Kebutuhan perawatan: '+c.kebutuhan.join(', ').toLowerCase()+'.';
+ return t;
+}
+
+/* ---------- model AI jenis kulit (TensorFlow.js) ---------- */
+var AIKEY='skincarecheck.ai.v1',AIDB='indexeddb://skincarecheck-skin-type',TFURL='https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@4.22.0/dist/tf.min.js';
+var AI={model:null,classes:[],status:'none',msg:'',tfp:null,test:null,testBusy:false,busy:false};
+var NB_CODE="# =====================================================================\n# Latih model jenis kulit (dry / normal / oily) untuk web SkinCareCheck\n# Jalankan di Google Colab (Runtime > Run all), butuh internet.\n# Versi ini sudah disesuaikan supaya model bisa dibuka di TensorFlow.js:\n#  - format Keras 2 (tf_keras), karena konverter TF.js belum membaca Keras 3\n#  - augmentasi (flip/rotasi) ada di pipeline data, bukan di dalam model\n#    (layer RandomFlip/RandomRotation tidak didukung TF.js)\n# =====================================================================\n# !pip install -q kagglehub tensorflowjs tf_keras\nimport os\nos.environ[\"TF_USE_LEGACY_KERAS\"] = \"1\"   # harus sebelum import tensorflow\nimport json\nimport kagglehub\nimport tensorflow as tf\nimport tensorflowjs as tfjs\n\npath = kagglehub.dataset_download(\"shakyadissanayake/oily-dry-and-normal-skin-types-dataset\")\nprint(\"Path to dataset files:\", path)\n\n\ndef find_dir(root, names):\n    \"\"\"Cari folder (mis. train/valid/test) yang berisi subfolder kelas.\"\"\"\n    for dp, dns, _ in os.walk(root):\n        for d in dns:\n            if d.lower() in names:\n                return os.path.join(dp, d)\n    return None\n\n\ntrain_dir = find_dir(path, {\"train\"})\nval_dir = find_dir(path, {\"valid\", \"val\", \"validation\"})\ntest_dir = find_dir(path, {\"test\"})\nprint(\"train:\", train_dir, \"| valid:\", val_dir, \"| test:\", test_dir)\nassert train_dir, \"Folder train tidak ditemukan di dataset.\"\n\nIMG = (224, 224)\nmk = lambda d, sh: tf.keras.utils.image_dataset_from_directory(\n    d, image_size=IMG, batch_size=32, shuffle=sh, label_mode=\"categorical\")\ntrain = mk(train_dir, True)\nval = mk(val_dir, False) if val_dir else None\nclasses = train.class_names\nprint(\"kelas:\", classes)  # urutan ini ikut disimpan ke classes.json untuk web\n\n# augmentasi hanya saat latihan\naugment = tf.keras.Sequential([\n    tf.keras.layers.RandomFlip(\"horizontal\"),\n    tf.keras.layers.RandomRotation(0.08),\n])\ntrain_aug = train.map(lambda x, y: (augment(x, training=True), y),\n                      num_parallel_calls=tf.data.AUTOTUNE).prefetch(tf.data.AUTOTUNE)\n\nbase = tf.keras.applications.MobileNetV2(input_shape=IMG + (3,), include_top=False, weights=\"imagenet\")\nbase.trainable = False\n\ninputs = tf.keras.Input(shape=IMG + (3,))\nx = tf.keras.layers.Rescaling(1 / 127.5, offset=-1)(inputs)   # piksel 0-255 -> -1..1\nx = base(x, training=False)\nx = tf.keras.layers.GlobalAveragePooling2D()(x)\nx = tf.keras.layers.Dropout(0.3)(x)\noutputs = tf.keras.layers.Dense(len(classes), activation=\"softmax\")(x)\nmodel = tf.keras.Model(inputs, outputs)\n\nmodel.compile(optimizer=\"adam\", loss=\"categorical_crossentropy\", metrics=[\"accuracy\"])\nmodel.fit(train_aug, validation_data=val, epochs=8)\n\nif test_dir:\n    print(\"Hasil uji:\", model.evaluate(mk(test_dir, False)))\n\nmodel.save(\"skin_type.h5\")                       # cadangan\ntfjs.converters.save_keras_model(model, \"tfjs_skin_type\")\nwith open(\"tfjs_skin_type/classes.json\", \"w\") as f:\n    json.dump(classes, f)\n\nimport shutil\nshutil.make_archive(\"tfjs_skin_type\", \"zip\", \"tfjs_skin_type\")\nprint(\"Selesai. Folder tfjs_skin_type (model.json, group1-shard*.bin, classes.json) siap dipasang di menu Model AI.\")\ntry:\n    from google.colab import files\n    files.download(\"tfjs_skin_type.zip\")         # di Colab: unduh lalu ekstrak zip-nya\nexcept Exception:\n    pass\n";
+function aiMeta(){try{return JSON.parse(localStorage.getItem(AIKEY)||'null')}catch(e){return null}}
+function loadTF(){
+ if(window.tf)return Promise.resolve();
+ if(AI.tfp)return AI.tfp;
+ AI.tfp=new Promise(function(res,rej){var s=document.createElement('script');s.src=TFURL;s.onload=function(){res()};s.onerror=function(){AI.tfp=null;rej(new Error('Pustaka TensorFlow.js tidak bisa dimuat. Periksa koneksi internet lalu coba lagi.'))};document.head.appendChild(s)});
+ return AI.tfp;
+}
+function mapJenis(l){
+ var x=String(l).toLowerCase();
+ if(x.indexOf('oil')>=0||x.indexOf('minyak')>=0)return 'Berminyak';
+ if(x.indexOf('dry')>=0||x.indexOf('kering')>=0)return 'Kering';
+ if(x.indexOf('comb')>=0||x.indexOf('kombin')>=0)return 'Kombinasi';
+ if(x.indexOf('sens')>=0)return 'Sensitif';
+ if(x.indexOf('norm')>=0)return 'Normal';
+ return String(l).charAt(0).toUpperCase()+String(l).slice(1);
+}
+function rerenderAI(){var h=(location.hash||'').slice(1);if(h!=='cek'&&h!=='admin-model')return;if($('#f-cek'))readDraft();render()}
+function initAI(){
+ var m=aiMeta();if(!m||!m.classes){AI.status='none';return}
+ AI.status='loading';AI.classes=m.classes;AI.msg='';
+ loadTF().then(function(){return tf.loadLayersModel(AIDB)}).then(function(md){AI.model=md;AI.status='ready';rerenderAI()})
+ .catch(function(e){AI.status='error';AI.msg=(e&&e.message&&/TensorFlow/.test(e.message))?e.message:'Model tersimpan tidak bisa dibuka. Pasang ulang dari menu Model AI.';rerenderAI()});
+}
+function predictEl(el){
+ return loadTF().then(function(){
+  var sh=AI.model.inputs[0].shape,H=sh[1]||224,W=sh[2]||224;
+  var out=tf.tidy(function(){var x=tf.browser.fromPixels(el).resizeBilinear([H,W]).toFloat().expandDims(0);return AI.model.predict(x)});
+  var arr=Array.prototype.slice.call(out.dataSync());out.dispose();
+  if(arr.length!==AI.classes.length)throw new Error('Jumlah keluaran model ('+arr.length+') tidak sama dengan jumlah kelas ('+AI.classes.length+').');
+  var list=arr.map(function(p,i){return {label:AI.classes[i],jenis:mapJenis(AI.classes[i]),p:p}}).sort(function(a,b){return b.p-a.p});
+  return {top:list[0],list:list};
+ });
+}
+function readText(f){return new Promise(function(res,rej){var r=new FileReader();r.onload=function(){res(r.result)};r.onerror=function(){rej(new Error('File tidak bisa dibaca.'))};r.readAsText(f)})}
+function installModel(files,clsTxt){
+ var fl=Array.prototype.slice.call(files||[]);
+ var isCls=function(f){return /^(classes|labels|kelas)[^/]*\.json$/i.test(f.name)};
+ var js=fl.filter(function(f){return /\.json$/i.test(f.name)&&!isCls(f)})[0],cf=fl.filter(isCls)[0],bins=fl.filter(function(f){return /\.bin$/i.test(f.name)});
+ if(!js||!bins.length)return Promise.reject(new Error('Pilih model.json dan semua file .bin (group1-shard...) sekaligus. File classes.json boleh ikut dipilih.'));
+ var getCls=cf?readText(cf).then(function(t){var v=JSON.parse(t);return Array.isArray(v)?v:(v.classes||[])}):Promise.resolve(String(clsTxt||'').split(',').map(function(x){return x.trim()}).filter(Boolean));
+ var cls;
+ return getCls.then(function(c){cls=c;if(!cls.length)throw new Error('Daftar kelas kosong. Isi urutan kelas, contoh: dry, normal, oily.');return loadTF()})
+ .then(function(){return tf.loadLayersModel(tf.io.browserFiles([js].concat(bins)))})
+ .then(function(md){
+  var n=md.outputs[0].shape[md.outputs[0].shape.length-1];
+  if(n!==cls.length)throw new Error('Model punya '+n+' kelas, tetapi daftar kelas berisi '+cls.length+'. Samakan urutan dan jumlahnya dengan output notebook.');
+  return md.save(AIDB).then(function(){return md});
+ }).then(function(md){AI.model=md;AI.classes=cls;AI.status='ready';AI.msg='';try{localStorage.setItem(AIKEY,JSON.stringify({classes:cls,t:Date.now()}))}catch(e){}});
+}
+function removeModel(){
+ var done=function(){AI.model=null;AI.classes=[];AI.status='none';AI.msg='';AI.test=null;S.aiRes=null;try{localStorage.removeItem(AIKEY)}catch(e){}};
+ return (window.tf?tf.io.removeModel(AIDB):Promise.resolve()).then(done,done);
+}
+function aiBars(list){return list.map(function(x){return '<div class="hrow" style="grid-template-columns:100px 1fr 44px"><span>'+esc(x.jenis)+'</span><div class="bar'+(x===list[0]?' hi':'')+'"><i style="width:'+Math.round(x.p*100)+'%"></i></div><span>'+Math.round(x.p*100)+'%</span></div>'}).join('')}
+function aiBox(){
+ if(AI.status==='none')return '<p class="tiny muted">Deteksi jenis kulit dari foto aktif setelah admin memasang model AI.</p>';
+ if(AI.status==='loading')return '<div class="ai tiny"><span><i class="spin"></i>Model AI sedang dimuat…</span></div>';
+ if(AI.status==='error')return '<div class="err" role="alert">'+esc(AI.msg)+'</div>';
+ if(!S.fotoOk)return '<p class="tiny muted">Model AI siap. Unggah foto wajah untuk mendeteksi jenis kulit.</p>';
+ if(S.aiBusy)return '<div class="ai tiny"><span><i class="spin"></i>Menganalisis foto…</span></div>';
+ if(S.aiErr)return '<div class="err" role="alert">'+esc(S.aiErr)+'</div>';
+ if(!S.aiRes)return '';
+ var r=S.aiRes,same=S.draft.jenis===r.top.jenis;
+ return '<div class="ai" aria-live="polite"><div class="row"><b class="tiny">Terdeteksi dari foto</b><span class="spacer"></span><span class="pill">'+esc(r.top.jenis)+' · '+Math.round(r.top.p*100)+'%</span></div>'+aiBars(r.list)+
+  (same?'<span class="tiny muted">Sudah sesuai dengan jenis kulit yang kamu pilih.</span>':'<button type="button" class="btn sm" data-act="useai">Pakai sebagai jenis kulit</button>')+
+  '<span class="tiny muted">Perkiraan model klasifikasi, bukan diagnosis. Kamu tetap bisa memilih jenis kulit sendiri.</span></div>';
+}
+
+/* ---------- impor dataset produk (CSV / XLSX / JSON) ---------- */
+var ALIAS={'niacinamide':['niacinamide','nicotinamide'],'salicylic acid (bha)':['salicylic acid','bha','beta hydroxy'],'hyaluronic acid':['hyaluronic','hyaluronate'],'ceramide':['ceramide'],'vitamin c':['ascorbic','ascorbyl','vitamin c','ascorbate'],'centella asiatica':['centella','madecassoside','asiaticoside'],'zinc oxide':['zinc oxide'],'retinol':['retinol','retinyl','retinal']};
+var HDR={nama:['productname','name','nama','namaproduk','product','title','produk'],jenis:['producttype','type','category','jenis','kategori','jenisproduk','tipe'],kand:['cleaningreds','ingredients','ingredient','kandungan','keyingredients','ingredientlist','komposisi','inci','ingreds'],ket:['description','deskripsi','keterangan','ket','notes','desc'],brand:['brand','merek','brandname']};
+var XLSXURL='https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js',IMPMAX=2000;
+function normH(s){return String(s).toLowerCase().replace(/[^a-z0-9]/g,'')}
+function guessCol(hs,list){for(var i=0;i<list.length;i++)for(var j=0;j<hs.length;j++)if(normH(hs[j])===list[i])return hs[j];return ''}
+function reEsc(s){return s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')}
+function aliasRegs(){return DB.kandungan.map(function(k){var n=k.nama.toLowerCase(),a=(ALIAS[n]||[]).slice();a.push(n.replace(/\s*\(.*\)\s*/,'').trim());
+ return {id:k.id,re:a.filter(Boolean).map(function(x){return new RegExp('(^|[^a-z0-9])'+reEsc(x),'i')})}})}
+function typeMap(t){var x=String(t||'').toLowerCase();
+ if(/sun\s?screen|sunblock|spf|sun care/.test(x))return 'Sunscreen';
+ if(/cleans|face\s?wash|wash|micellar/.test(x))return 'Cleanser';
+ if(/toner|essence|mist|astringent/.test(x))return 'Toner';
+ if(/serum|ampoule|treatment|booster|oil/.test(x))return 'Serum';
+ if(/moistur|cream|lotion|gel|balm|emulsion/.test(x))return 'Moisturizer';
+ return '';}
+function parseCSV(t){
+ if(t.charCodeAt(0)===0xFEFF)t=t.slice(1);
+ var first=t.split(/\r?\n/,1)[0],d=[',',';','\t'].map(function(c){return [c,first.split(c).length]}).sort(function(a,b){return b[1]-a[1]})[0][0];
+ var rows=[],row=[],f='',q=false,i,c;
+ for(i=0;i<t.length;i++){c=t.charAt(i);
+  if(q){if(c==='"'){if(t.charAt(i+1)==='"'){f+='"';i++}else q=false}else f+=c}
+  else if(c==='"')q=true;
+  else if(c===d){row.push(f);f=''}
+  else if(c==='\n'){row.push(f);rows.push(row);row=[];f=''}
+  else if(c!=='\r')f+=c;}
+ if(f!==''||row.length){row.push(f);rows.push(row)}
+ var hs=rows.shift().map(function(x){return String(x).trim()});
+ return rows.filter(function(r){return r.some(function(x){return String(x).trim()})}).map(function(r){var o={};hs.forEach(function(k,j){o[k]=r[j]==null?'':r[j]});return o});
+}
+function loadXLSX(){
+ if(window.XLSX)return Promise.resolve();
+ return new Promise(function(res,rej){var s=document.createElement('script');s.src=XLSXURL;s.onload=function(){res()};s.onerror=function(){rej(new Error('Pustaka pembaca Excel tidak bisa dimuat. Simpan file sebagai CSV lalu coba lagi.'))};document.head.appendChild(s)});
+}
+function impFail(m){S.imp={stage:'pick',err:m};render()}
+function impStart(objs,name){
+ if(!objs||!objs.length)return impFail('File kosong atau tidak punya baris data.');
+ var hs=Object.keys(objs[0]);
+ S.imp={stage:'map',name:name,headers:hs,rows:objs,mode:'add',skip:true,err:'',
+  map:{nama:guessCol(hs,HDR.nama),jenis:guessCol(hs,HDR.jenis),kand:guessCol(hs,HDR.kand),ket:guessCol(hs,HDR.ket),brand:guessCol(hs,HDR.brand)}};
+ impCompute();render();
+}
+function impRead(file){
+ if(!file)return;
+ S.imp={stage:'pick',busy:true,err:''};render();
+ if(file.size>15*1024*1024)return impFail('File lebih dari 15 MB. Kecilkan file atau potong datasetnya.');
+ var ext=(file.name.split('.').pop()||'').toLowerCase();
+ if(ext==='csv'||ext==='tsv'||ext==='txt'){
+  readText(file).then(function(t){impStart(parseCSV(t),file.name)}).catch(function(e){impFail('File tidak bisa dibaca: '+e.message)});
+ }else if(ext==='json'){
+  readText(file).then(function(t){var v=JSON.parse(t);if(!Array.isArray(v))v=v.data||v.products||v.produk||[];impStart(v.filter(function(x){return x&&typeof x==='object'}),file.name)}).catch(function(){impFail('File JSON tidak valid. Harus berupa daftar objek produk.')});
+ }else if(ext==='xlsx'||ext==='xls'){
+  loadXLSX().then(function(){return file.arrayBuffer()}).then(function(buf){var wb=XLSX.read(buf,{type:'array'}),ws=wb.Sheets[wb.SheetNames[0]];impStart(XLSX.utils.sheet_to_json(ws,{defval:'',raw:false}),file.name)}).catch(function(e){impFail(e&&e.message?e.message:'File Excel tidak bisa dibaca.')});
+ }else impFail('Format tidak didukung. Gunakan CSV, XLSX, atau JSON.');
+}
+function impCompute(){
+ var I=S.imp,m=I.map;
+ if(!m.nama||!m.kand){I.res=null;return}
+ var regs=aliasRegs(),seen={},stat={total:I.rows.length,ok:0,nama:0,jenis:0,kand:0,dup:0,cap:0},out=[];
+ if(I.mode==='add')DB.produk.forEach(function(p){seen[p.nama.toLowerCase()]=1});
+ I.rows.forEach(function(r){
+  var nama=String(r[m.nama]==null?'':r[m.nama]).trim();
+  if(!nama){stat.nama++;return}
+  var br=m.brand?String(r[m.brand]||'').trim():'';
+  if(br&&nama.toLowerCase().indexOf(br.toLowerCase())!==0)nama=br+' '+nama;
+  nama=nama.slice(0,60);
+  var jenis=typeMap(m.jenis?r[m.jenis]:'')||typeMap(nama);
+  if(!jenis){stat.jenis++;return}
+  var txt=String(r[m.kand]==null?'':r[m.kand]),ids=[];
+  regs.forEach(function(g){if(g.re.some(function(x){return x.test(txt)}))ids.push(g.id)});
+  if(!ids.length&&I.skip){stat.kand++;return}
+  if(seen[nama.toLowerCase()]){stat.dup++;return}
+  if(out.length>=IMPMAX){stat.cap++;return}
+  seen[nama.toLowerCase()]=1;
+  var ket=(m.ket?String(r[m.ket]||'').replace(/\s+/g,' ').trim():'').slice(0,140);
+  out.push({nama:nama,jenis:jenis,ket:ket||'Diimpor dari dataset.',k:ids,aktif:true});stat.ok++;
+ });
+ I.res={stat:stat,rows:out};
+}
+function impSel(key,label,req){var I=S.imp;
+ return '<label class="f" for="im-'+key+'">'+label+(req?' *':'')+'<select class="in" id="im-'+key+'" data-imp="'+key+'"><option value="">'+(req?'Pilih kolom':'(tidak dipakai)')+'</option>'+I.headers.map(function(x){return '<option'+(I.map[key]===x?' selected':'')+'>'+esc(x)+'</option>'}).join('')+'</select></label>'}
+function vImport(){
+ var I=S.imp;
+ var head='<div class="row"><h3>Impor dataset produk</h3><span class="spacer"></span><button class="btn ghost sm" data-act="impcancel" aria-label="Tutup">'+ic('x')+'</button></div>';
+ if(I.stage==='pick'){
+  return '<section class="card grid">'+head+'<p class="tiny muted">Unggah file dataset skincare (CSV, XLSX, atau JSON). Setiap baris satu produk, dengan kolom nama produk, jenis produk, dan daftar kandungan. Nama kolom dikenali otomatis, mis. <b>product_name</b>, <b>product_type</b>, <b>ingredients</b>.</p>'+
+   '<label class="f" for="imp-file">File dataset<input class="in" id="imp-file" type="file" accept=".csv,.tsv,.txt,.json,.xlsx,.xls"></label>'+
+   (I.busy?'<span class="tiny"><i class="spin"></i>Membaca file…</span>':'')+(I.err?'<div class="err" role="alert">'+esc(I.err)+'</div>':'')+'</section>';
+ }
+ var st=I.res&&I.res.stat;
+ var tiles=st?'<div class="tiles"><div class="tile t2"><span class="tiny">Siap diimpor</span><b>'+st.ok+'</b></div><div class="tile t1"><span class="tiny">Total baris</span><b>'+st.total+'</b></div><div class="tile t3"><span class="tiny">Dilewati</span><b>'+(st.total-st.ok)+'</b><span class="tiny muted">'+[st.kand?st.kand+' tanpa kandungan dikenali':'',st.jenis?st.jenis+' jenis tidak dikenali':'',st.dup?st.dup+' nama ganda':'',st.nama?st.nama+' tanpa nama':'',st.cap?st.cap+' melebihi batas '+IMPMAX:''].filter(Boolean).join(', ')+'</span></div></div>':'<div class="err">Pilih kolom Nama produk dan Kandungan terlebih dahulu.</div>';
+ var prev=(I.res&&I.res.rows.length)?'<div class="tw"><table><thead><tr><th>Produk</th><th>Jenis</th><th>Kandungan dikenali</th></tr></thead><tbody>'+I.res.rows.slice(0,6).map(function(p){return '<tr><td><b>'+esc(p.nama)+'</b></td><td>'+esc(p.jenis)+'</td><td><div class="kand">'+(p.k.length?p.k.map(function(k){return '<span class="pill">'+esc(kn(k))+'</span>'}).join(''):'<span class="tiny muted">tidak ada</span>')+'</div></td></tr>'}).join('')+'</tbody></table></div><p class="tiny muted">Pratinjau 6 produk pertama.</p>':'';
+ return '<section class="card grid">'+head+'<p class="tiny muted"><b>'+esc(I.name)+'</b> · '+I.rows.length+' baris. Cocokkan kolom file dengan data sistem.</p>'+
+  '<div class="two">'+impSel('nama','Kolom nama produk',1)+impSel('kand','Kolom kandungan',1)+impSel('jenis','Kolom jenis produk',0)+impSel('ket','Kolom deskripsi',0)+impSel('brand','Kolom merek',0)+'</div>'+
+  '<fieldset class="fieldset"><legend>Cara impor</legend><div class="chips"><label class="chip"><input type="radio" name="impmode" data-imp="mode" value="add"'+(I.mode==='add'?' checked':'')+'><span>Tambahkan ke produk yang ada</span></label><label class="chip"><input type="radio" name="impmode" data-imp="mode" value="replace"'+(I.mode==='replace'?' checked':'')+'><span>Ganti semua produk</span></label></div></fieldset>'+
+  '<label class="chip" style="width:max-content"><input type="checkbox" data-imp="skip"'+(I.skip?' checked':'')+'><span>Lewati produk tanpa kandungan yang dikenali</span></label>'+
+  tiles+prev+
+  '<p class="tiny muted">Kandungan dicocokkan dengan <b>'+DB.kandungan.length+' kandungan terdaftar</b> ('+DB.kandungan.map(function(k){return esc(k.nama)}).join(', ')+'). Kandungan lain di dataset diabaikan. Untuk ikut dipakai rekomendasi, tambahkan dulu di menu Kandungan dan Aturan pencocokan.</p>'+
+  '<div class="row"><button class="btn" data-act="impgo"'+(I.res&&I.res.stat.ok?'':' disabled')+'>'+ic('check')+'Impor '+(I.res?I.res.stat.ok:0)+' produk</button><button class="btn ghost" data-act="impcancel">Batal</button></div></section>';
+}
+
+/* ---------- util ---------- */
+function toast(m){var h=$('#toast-host');h.innerHTML='<div class="toast" role="status">'+esc(m)+'</div>';setTimeout(function(){h.innerHTML=''},2600)}
+function theme(){var r=document.documentElement,cur=r.getAttribute('data-theme');
+ var dark=cur?cur==='dark':window.matchMedia('(prefers-color-scheme: dark)').matches;
+ r.setAttribute('data-theme',dark?'light':'dark')}
+function kn(id){var k=DB.kandungan.filter(function(x){return x.id===id})[0];return k?k.nama:'?'}
+function chips(name,opts,sel,multi){return opts.map(function(o){var on=multi?sel.indexOf(o)>=0:sel===o;
+ return '<label class="chip"><input type="'+(multi?'checkbox':'radio')+'" name="'+name+'" value="'+esc(o)+'"'+(on?' checked':'')+'><span>'+esc(o)+'</span></label>'}).join('')}
+function fmtDate(t){return new Date(t).toLocaleDateString('id-ID',{day:'numeric',month:'short',year:'numeric'})}
+
+/* ---------- kerangka ---------- */
+function top(adminMode){
+ return '<header class="topbar"><a class="brand" href="#beranda">'+logo(36)+'<span>Skin<b>Care</b>Check</span></a><nav class="nav" aria-label="Navigasi">'+
+ (adminMode?'<span class="pill">Panel admin</span><a class="btn ghost sm" href="#beranda">'+ic('home')+'Ke situs</a><button class="btn ghost sm" data-act="logout">'+ic('out')+'Keluar</button>':
+ '<a class="btn ghost sm" href="#cek">'+ic('search')+'Cek kulit</a><a class="btn ghost sm" href="#admin">'+ic('shield')+'Admin</a>')+
+ '<button class="tbtn" data-act="theme" aria-label="Ganti tema terang atau gelap">'+ic('moon')+'</button></nav></header>';
+}
+var SL=[
+ {t:'Pahami kondisi kulitmu',d:'Isi profil singkat dan unggah foto wajah. Sistem menilai kondisi kulitmu dalam beberapa menit.'},
+ {t:'Analisis berbasis aturan',d:'Hasil dihitung dari profil dan aturan pencocokan yang dikelola admin, jadi mudah ditelusuri.'},
+ {t:'Rekomendasi skincare yang tepat',d:'Lihat produk yang cocok beserta kandungan dan fungsinya, diurutkan dari yang paling sesuai.'}];
+function vBeranda(){
+ var s=SL[S.slide];
+ return top(false)+'<main class="view stage"><div class="grid" style="gap:22px"><div class="eyebrow">Kenali kulitmu, temukan skincare yang tepat</div><h1>Skin<span style="color:var(--pink)">Care</span>Check</h1>'+
+ '<div class="slide-body" aria-live="polite"><h2>'+esc(s.t)+'</h2><p class="muted">'+esc(s.d)+'</p></div>'+
+ '<div class="dots" aria-hidden="true">'+SL.map(function(_,i){return '<i class="'+(i===S.slide?'on':'')+'"></i>'}).join('')+'</div>'+
+ '<div class="row">'+(S.slide<SL.length-1?'<button class="btn" data-act="next">Selanjutnya '+ic('arrow')+'</button><a class="btn ghost" href="#cek">Lewati</a>':'<a class="btn pink" href="#cek">Mulai sekarang '+ic('arrow')+'</a>')+'</div></div>'+
+ '<div class="blobart">'+face()+'</div></main><footer class="foot">Capstone Project Tahap 3 · Sistem Pengecekan Kulit dan Rekomendasi Skincare</footer>';
+}
+function steps(n){var L=['Profil kulit','Foto wajah','Hasil'];return '<div class="steps" aria-label="Langkah">'+L.map(function(x,i){return '<div class="step '+(i===n?'on':i<n?'done':'')+'"><span>'+(i<n?'✓':i+1)+'</span>'+x+'</div>'}).join('')+'</div>'}
+function vCek(){
+ var d=S.draft;
+ return top(false)+'<main class="view">'+steps(S.fotoOk?1:0)+'<div class="eyebrow">Pengecekan kulit</div><h1 style="margin:6px 0 18px">Ceritakan kondisi kulitmu</h1>'+
+ '<form id="f-cek" class="grid" novalidate><div class="two"><section class="card grid"><h3>1. Profil dan kondisi kulit</h3>'+
+ '<label class="f" for="nama">Nama (opsional)<input class="in" id="nama" value="'+esc(d.nama)+'" maxlength="40" autocomplete="given-name"></label>'+
+ '<fieldset class="fieldset"><legend>Jenis kulit</legend><div class="chips">'+chips('jenis',JENIS,d.jenis,false)+'</div></fieldset>'+
+ '<fieldset class="fieldset"><legend>Kondisi kulit saat ini</legend><div class="chips">'+chips('kondisi',KOND,d.kondisi,false)+'</div></fieldset>'+
+ '<fieldset class="fieldset"><legend>Masalah kulit</legend><div class="chips">'+chips('masalah',MASALAH,d.masalah,true)+'</div></fieldset>'+
+ '<fieldset class="fieldset"><legend>Kebutuhan perawatan</legend><div class="chips">'+chips('kebutuhan',BUTUH,d.kebutuhan,true)+'</div></fieldset></section>'+
+ '<section class="card grid" style="align-content:start"><h3>2. Foto wajah</h3><div class="drop">'+
+ (S.foto?'<img src="'+S.foto+'" alt="Foto wajah yang diunggah">':'<div class="avatar" style="margin:auto">'+ic('cam')+'</div>')+
+ '<p class="tiny muted">Gunakan pencahayaan yang cukup dan wajah menghadap lurus. Format JPG, PNG, atau WebP, maksimal 5 MB.</p>'+
+ '<div class="row" style="justify-content:center"><label class="btn ghost sm" for="foto-up" style="cursor:pointer">'+ic('up')+'Pilih dari galeri</label><label class="btn ghost sm" for="foto-cam" style="cursor:pointer">'+ic('cam')+'Ambil foto</label></div>'+
+ '<input id="foto-up" type="file" accept="image/*" hidden><input id="foto-cam" type="file" accept="image/*" capture="user" hidden>'+
+ (S.fotoOk?'<span class="pill">Foto valid</span>':'')+(S.fotoErr?'<div class="err" role="alert">'+esc(S.fotoErr)+'</div>':'')+aiBox()+'</div>'+
+ '<p class="tiny muted">Foto disimpan di peramban ini saja dan tidak dikirim ke server.</p></section></div>'+
+ (S.formErr?'<div class="err" role="alert">'+esc(S.formErr)+'</div>':'')+
+ '<div class="row"><button class="btn pink" type="submit">Analisis kulit '+ic('arrow')+'</button><button class="btn ghost" type="button" data-act="resetform">Kosongkan form</button></div></form></main>';
+}
+function vHasil(){
+ var r=S.last;if(!r)return vCek();
+ var c=r.c,a=r.a;
+ var head='<div class="hasil-head">'+(c.foto?'<img src="'+c.foto+'" alt="Foto wajah">':'<div class="avatar">'+ic('users')+'</div>')+
+ '<div class="grid" style="gap:8px"><div class="eyebrow">Hasil analisis kulit · '+fmtDate(c.waktu)+'</div><h2>'+esc(c.nama||'Hasil pengecekanmu')+'</h2><p>'+esc(ringkasan(c))+'</p>'+(c.ai?'<div><span class="pill">Dari foto: '+esc(c.ai.jenis)+' · '+Math.round(c.ai.p*100)+'%</span></div>':'')+'</div><div><div class="ring" style="--p:'+a.skor+'" role="img" aria-label="Tingkat kesehatan kulit '+a.skor+' persen"><b>'+a.skor+'%</b></div><p class="tiny muted" style="text-align:center">Kesehatan kulit</p></div></div>';
+ var met='<div class="metrics">'+a.detail.map(function(x){return '<div class="metric"><div class="row"><b class="tiny">'+x[0]+'</b><span class="spacer"></span><span class="tiny">'+x[1]+'%</span></div><div class="bar'+(x[1]>=60?' hi':'')+'"><i style="width:'+x[1]+'%"></i></div><span class="tiny muted">'+(x[1]>=60?'Perlu perhatian':x[1]>=35?'Sedang':'Baik')+'</span></div>'}).join('')+'</div>';
+ var body;
+ if(!r.e.list.length){body='<div class="card empty"><h3>Belum ada produk yang cocok</h3><p class="muted">Belum ada aturan atau produk aktif yang sesuai dengan data yang kamu isi. Coba ubah pilihan di profil kulit.</p><a class="btn" href="#cek">Ubah profil</a></div>'}
+ else body='<div class="prods">'+r.e.list.map(function(x,i){return '<article class="prod"><div class="thumb">'+bottle(x.p.jenis)+'</div><div class="row"><span class="pill pk">'+esc(x.p.jenis)+'</span>'+(i===0?'<span class="pill">Paling cocok</span>':'')+'</div><h3>'+esc(x.p.nama)+'</h3><p class="tiny muted">'+esc(x.p.ket)+'</p>'+
+  '<div class="grid" style="gap:6px"><b class="tiny">Kandungan yang sesuai</b>'+x.m.map(function(k){var o=DB.kandungan.filter(function(z){return z.id===k})[0];return '<div class="tiny"><b>'+esc(o.nama)+'</b><br><span class="muted">'+esc(o.fungsi)+'</span></div>'}).join('')+'</div></article>'}).join('')+'</div>';
+ return top(false)+'<main class="view">'+steps(2)+'<div class="grid" style="gap:18px"><section class="card grid" style="gap:18px">'+head+'</section>'+
+ '<section class="grid"><h3>Detail kondisi kulit</h3>'+met+'</section>'+
+ '<section class="grid"><div class="row"><div><div class="eyebrow">Rekomendasi</div><h2>Produk untuk kulitmu</h2></div></div>'+body+(r.e.total>r.e.list.length?'<p class="tiny muted">Menampilkan '+r.e.list.length+' produk yang paling mendekati dari '+r.e.total+' produk yang cocok.</p>':'')+'</section>'+
+ '<p class="tiny muted">Hasil ini simulasi berbasis aturan dari profil yang kamu isi dan bukan diagnosis medis. Untuk masalah kulit yang berat, temui dokter kulit.</p>'+
+ '<div class="row"><a class="btn" href="#cek">'+ic('back')+'Cek ulang</a><a class="btn ghost" href="#beranda">Beranda</a></div></div></main>';
+}
+
+/* ---------- impor dataset kandungan & aturan pencocokan (CSV / XLSX / JSON) ---------- */
+var H2={k:{nama:['namakandungan','ingredientname','ingredient','kandungan','nama','name','bahan','inci'],fungsi:['fungsi','fungsikandungan','function','manfaat','benefit','deskripsi','description','keterangan','ket']},
+ a:{k:['kandungan','namakandungan','ingredient','ingredientname','bahan','nama'],jk:['jeniskulit','skintype','tipekulit','jenis','type'],kondisi:['kondisi','kondisikulit','skincondition','condition'],masalah:['masalah','masalahkulit','concern','skinconcern','problem'],kebutuhan:['kebutuhan','kebutuhanperawatan','need','needs','goal']}};
+var SYN={jk:{oily:'Berminyak',dry:'Kering',combination:'Kombinasi',combo:'Kombinasi',sensitive:'Sensitif'},
+ kondisi:{healthy:'Sehat',dull:'Kusam',redness:'Kemerahan',dehydrated:'Kurang lembap',excessoil:'Berminyak berlebih'},
+ masalah:{acne:'Jerawat',pimples:'Jerawat',blackhead:'Komedo',blackheads:'Komedo',darkspot:'Noda hitam',darkspots:'Noda hitam',hyperpigmentation:'Noda hitam',largepores:'Pori besar',pores:'Pori besar',finelines:'Garis halus',wrinkles:'Garis halus'},
+ kebutuhan:{hydrating:'Melembapkan',hydration:'Melembapkan',moisturizing:'Melembapkan',oilcontrol:'Mengontrol minyak',brightening:'Mencerahkan',soothing:'Menenangkan',calming:'Menenangkan',antiaging:'Anti penuaan',uvprotection:'Perlindungan UV',sunprotection:'Perlindungan UV'}};
+var LST={jk:JENIS,kondisi:KOND,masalah:MASALAH,kebutuhan:BUTUH};
+var TPL_K='nama_kandungan,fungsi\nNiacinamide,Membantu mengontrol minyak dan menyamarkan noda\nHyaluronic Acid,Menarik dan menahan kelembapan di kulit\n';
+var TPL_A='kandungan,jenis_kulit,kondisi,masalah,kebutuhan\nNiacinamide,Berminyak,,,Mengontrol minyak\nSalicylic Acid (BHA),,,"Jerawat, Komedo",\nCeramide,Kering,,,Melembapkan\n';
+function normVal(f,raw){
+ var out=[],bad=[];
+ String(raw==null?'':raw).split(/[,;|\/\n]+/).map(function(x){return x.trim()}).filter(Boolean).forEach(function(v){
+  var n=normH(v);
+  if(!n||n==='semua'||n==='all'||n==='any')return;
+  var hit=LST[f].filter(function(x){return normH(x)===n})[0]||SYN[f][n];
+  if(!hit){bad.push(v);return}
+  if(out.indexOf(hit)<0)out.push(hit);
+ });
+ return {vals:out,bad:bad};
+}
+function rowsFromFile(file){
+ if(file.size>15*1024*1024)return Promise.reject(new Error('File lebih dari 15 MB. Kecilkan file atau potong datasetnya.'));
+ var ext=(file.name.split('.').pop()||'').toLowerCase();
+ if(ext==='csv'||ext==='tsv'||ext==='txt')return readText(file).then(parseCSV);
+ if(ext==='json')return readText(file).then(function(t){var v=JSON.parse(t);if(!Array.isArray(v))v=v.data||v.kandungan||v.aturan||[];return v.filter(function(x){return x&&typeof x==='object'})}).catch(function(){throw new Error('File JSON tidak valid. Harus berupa daftar objek.')});
+ if(ext==='xlsx'||ext==='xls')return loadXLSX().then(function(){return file.arrayBuffer()}).then(function(buf){var wb=XLSX.read(buf,{type:'array'});return XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]],{defval:'',raw:false})});
+ return Promise.reject(new Error('Format tidak didukung. Gunakan CSV, XLSX, atau JSON.'));
+}
+function imp2Read(file){
+ if(!file||!S.imp2)return;
+ var t=S.imp2.t;S.imp2={t:t,stage:'pick',busy:true,err:''};render();
+ rowsFromFile(file).then(function(objs){
+  if(!objs||!objs.length)throw new Error('File kosong atau tidak punya baris data.');
+  var hs=Object.keys(objs[0]),H=H2[t],map={};
+  Object.keys(H).forEach(function(key){map[key]=guessCol(hs,H[key])});
+  S.imp2={t:t,stage:'map',name:file.name,headers:hs,rows:objs,map:map,mode:'add',auto:true,err:''};
+  imp2Compute();render();
+ }).catch(function(e){S.imp2={t:t,stage:'pick',err:(e&&e.message)||'File tidak bisa dibaca.'};render()});
+}
+function imp2Compute(){
+ var I=S.imp2,m=I.map,seen={},out=[],st;
+ if(I.t==='k'){
+  if(!m.nama){I.res=null;return}
+  st={total:I.rows.length,ok:0,nama:0,dup:0,cap:0};
+  DB.kandungan.forEach(function(k){seen[k.nama.toLowerCase()]=1});
+  I.rows.forEach(function(r){
+   var n=String(r[m.nama]==null?'':r[m.nama]).replace(/\s+/g,' ').trim().slice(0,50);
+   if(!n){st.nama++;return}
+   if(seen[n.toLowerCase()]){st.dup++;return}
+   if(out.length>=IMPMAX){st.cap++;return}
+   seen[n.toLowerCase()]=1;
+   var f=(m.fungsi?String(r[m.fungsi]||'').replace(/\s+/g,' ').trim():'').slice(0,140);
+   out.push({nama:n,fungsi:f||'Diimpor dari dataset.'});st.ok++;
+  });
+  I.res={stat:st,rows:out};return;
+ }
+ if(!m.k||!(m.jk||m.kondisi||m.masalah||m.kebutuhan)){I.res=null;return}
+ var byName={},newK={},bad={};
+ DB.kandungan.forEach(function(k){var n=k.nama.toLowerCase();byName[n]=k.nama;byName[n.replace(/\s*\(.*\)\s*/,'').trim()]=k.nama;(ALIAS[n]||[]).forEach(function(x){byName[x]=k.nama})});
+ if(I.mode==='add')DB.aturan.forEach(function(a){seen[[kn(a.k).toLowerCase(),a.jk,a.kondisi,a.masalah,a.kebutuhan].join('|')]=1});
+ st={total:I.rows.length,ok:0,k:0,kosong:0,nilai:0,dup:0,cap:0};
+ I.rows.forEach(function(r){
+  var raw=String(r[m.k]==null?'':r[m.k]).replace(/\s+/g,' ').trim().slice(0,50);
+  if(!raw){st.k++;return}
+  var cn=byName[raw.toLowerCase()],known=!!cn;
+  if(!known){if(!I.auto){st.k++;return}cn=raw}
+  var F={},hasBad=false,any=false;
+  ['jk','kondisi','masalah','kebutuhan'].forEach(function(f){
+   var v=m[f]?normVal(f,r[m[f]]):{vals:[],bad:[]};
+   v.bad.forEach(function(b){bad[b]=1});
+   if(v.bad.length)hasBad=true;
+   if(v.vals.length)any=true;
+   F[f]=v.vals.length?v.vals:[''];
+  });
+  if(hasBad){st.nilai++;return}
+  if(!any){st.kosong++;return}
+  F.jk.forEach(function(jk){F.kondisi.forEach(function(kd){F.masalah.forEach(function(ms){F.kebutuhan.forEach(function(kb){
+   var key=[cn.toLowerCase(),jk,kd,ms,kb].join('|');
+   if(seen[key]){st.dup++;return}
+   if(out.length>=IMPMAX){st.cap++;return}
+   seen[key]=1;
+   if(!known)newK[cn.toLowerCase()]=newK[cn.toLowerCase()]||cn;
+   out.push({kn:cn,jk:jk,kondisi:kd,masalah:ms,kebutuhan:kb});st.ok++;
+  })})})});
+ });
+ I.res={stat:st,rows:out,newK:Object.keys(newK).map(function(x){return newK[x]}),bad:Object.keys(bad).slice(0,6)};
+}
+function imp2Sel(key,label,req){var I=S.imp2;
+ return '<label class="f" for="im2-'+key+'">'+label+(req?' *':'')+'<select class="in" id="im2-'+key+'" data-imp2="'+key+'"><option value="">'+(req?'Pilih kolom':'(tidak dipakai)')+'</option>'+I.headers.map(function(x){return '<option'+(I.map[key]===x?' selected':'')+'>'+esc(x)+'</option>'}).join('')+'</select></label>'}
+function vImport2(){
+ var I=S.imp2,isK=I.t==='k',nm=isK?'kandungan':'aturan pencocokan';
+ var head='<div class="row"><h3>Impor dataset '+nm+'</h3><span class="spacer"></span><button class="btn ghost sm" data-act="imp2cancel" aria-label="Tutup">'+ic('x')+'</button></div>';
+ if(I.stage==='pick'){
+  var how=isK?'Satu baris satu kandungan, dengan kolom <b>nama_kandungan</b> dan <b>fungsi</b>. Kandungan yang namanya sudah terdaftar dilewati.'
+   :'Satu baris satu aturan, dengan kolom <b>kandungan</b>, <b>jenis_kulit</b>, <b>kondisi</b>, <b>masalah</b>, dan <b>kebutuhan</b>. Kolom target boleh kosong (artinya semua). Beberapa nilai dalam satu sel dipisah koma, mis. <b>Jerawat, Komedo</b>, dan otomatis dipecah menjadi beberapa aturan. Nilai yang dikenali: jenis kulit ('+JENIS.join(', ')+'); kondisi ('+KOND.join(', ')+'); masalah ('+MASALAH.join(', ')+'); kebutuhan ('+BUTUH.join(', ')+').';
+  return '<section class="card grid">'+head+'<p class="tiny muted">Unggah file CSV, XLSX, atau JSON. '+how+' Nama kolom dikenali otomatis.</p>'+
+   '<div class="row"><button class="btn ghost sm" data-act="imp2tpl" data-t="'+I.t+'">Unduh template CSV</button></div>'+
+   '<label class="f" for="imp2-file">File dataset<input class="in" id="imp2-file" type="file" accept=".csv,.tsv,.txt,.json,.xlsx,.xls"></label>'+
+   (I.busy?'<span class="tiny"><i class="spin"></i>Membaca file…</span>':'')+(I.err?'<div class="err" role="alert">'+esc(I.err)+'</div>':'')+'</section>';
+ }
+ var st=I.res&&I.res.stat,why='';
+ if(st){why=(isK?[st.nama?st.nama+' tanpa nama':'',st.dup?st.dup+' nama sudah ada':'',st.cap?st.cap+' melebihi batas '+IMPMAX:'']
+  :[st.k?st.k+' kandungan kosong/tidak terdaftar':'',st.kosong?st.kosong+' tanpa target':'',st.nilai?st.nilai+' berisi nilai tidak dikenali'+(I.res.bad.length?' (mis. '+I.res.bad.map(esc).join(', ')+')':''):'',st.dup?st.dup+' aturan ganda':'',st.cap?st.cap+' melebihi batas '+IMPMAX:'']).filter(Boolean).join(', ')}
+ var tiles=st?'<div class="tiles"><div class="tile t2"><span class="tiny">Siap diimpor</span><b>'+st.ok+'</b></div><div class="tile t1"><span class="tiny">Total baris</span><b>'+st.total+'</b></div><div class="tile t3"><span class="tiny">Dilewati</span><b>'+(st.total-st.ok>0?st.total-st.ok:0)+'</b><span class="tiny muted">'+why+'</span></div></div>'
+  :'<div class="err">Pilih kolom '+(isK?'Nama kandungan':'Kandungan dan minimal satu kolom target')+' terlebih dahulu.</div>';
+ var prev='';
+ if(I.res&&I.res.rows.length){
+  prev='<div class="tw"><table><thead><tr>'+(isK?'<th>Kandungan</th><th>Fungsi</th>':'<th>Kandungan</th><th>Jenis kulit</th><th>Kondisi</th><th>Masalah</th><th>Kebutuhan</th>')+'</tr></thead><tbody>'+
+   I.res.rows.slice(0,6).map(function(x){return isK?'<tr><td><b>'+esc(x.nama)+'</b></td><td>'+esc(x.fungsi)+'</td></tr>'
+    :'<tr><td><b>'+esc(x.kn)+'</b>'+(I.res.newK.indexOf(x.kn)>=0?' <span class="pill">baru</span>':'')+'</td><td>'+esc(x.jk||'Semua')+'</td><td>'+esc(x.kondisi||'Semua')+'</td><td>'+esc(x.masalah||'Semua')+'</td><td>'+esc(x.kebutuhan||'Semua')+'</td></tr>'}).join('')+
+   '</tbody></table></div><p class="tiny muted">Pratinjau 6 baris pertama.</p>'}
+ var opts=isK?'':'<fieldset class="fieldset"><legend>Cara impor</legend><div class="chips"><label class="chip"><input type="radio" name="imp2mode" data-imp2="mode" value="add"'+(I.mode==='add'?' checked':'')+'><span>Tambahkan ke aturan yang ada</span></label><label class="chip"><input type="radio" name="imp2mode" data-imp2="mode" value="replace"'+(I.mode==='replace'?' checked':'')+'><span>Ganti semua aturan</span></label></div></fieldset>'+
+  '<label class="chip" style="width:max-content"><input type="checkbox" data-imp2="auto"'+(I.auto?' checked':'')+'><span>Buat kandungan baru otomatis jika belum terdaftar</span></label>';
+ var sels=isK?'<div class="two">'+imp2Sel('nama','Kolom nama kandungan',1)+imp2Sel('fungsi','Kolom fungsi',0)+'</div>'
+  :'<div class="two">'+imp2Sel('k','Kolom kandungan',1)+imp2Sel('jk','Kolom jenis kulit',0)+imp2Sel('kondisi','Kolom kondisi',0)+imp2Sel('masalah','Kolom masalah',0)+imp2Sel('kebutuhan','Kolom kebutuhan',0)+'</div>';
+ return '<section class="card grid">'+head+'<p class="tiny muted"><b>'+esc(I.name)+'</b> · '+I.rows.length+' baris. Cocokkan kolom file dengan data sistem.</p>'+sels+opts+tiles+prev+
+  '<div class="row"><button class="btn" data-act="imp2go"'+(st&&st.ok?'':' disabled')+'>'+ic('check')+'Impor '+(st?st.ok:0)+(isK?' kandungan':' aturan')+'</button><button class="btn ghost" data-act="imp2cancel">Batal</button></div></section>';
+}
+
+/* ---------- admin ---------- */
+function vLogin(){
+ return top(false)+'<main class="view"><form id="f-login" class="card login" novalidate><div class="row">'+ic('shield')+'<h2>Login admin</h2></div><p class="muted tiny">Masuk untuk mengelola data produk, kandungan, dan aturan pencocokan.</p>'+
+ '<label class="f" for="u">Username<input class="in" id="u" autocomplete="username" value="admin"></label><label class="f" for="pw">Password<input class="in" id="pw" type="password" autocomplete="current-password"></label>'+
+ (S.loginErr?'<div class="err" role="alert">'+esc(S.loginErr)+'</div>':'')+'<button class="btn" type="submit">Login '+ic('arrow')+'</button><p class="tiny muted">Akun demo: username <b>admin</b>, password <b>admin123</b>. Pada sistem sungguhan, kredensial diperiksa di server Flask dan password disimpan dalam bentuk hash.</p></form></main>';
+}
+var AM=[['admin','Dashboard','home'],['admin-produk','Kelola produk','box'],['admin-kandungan','Kandungan','flask'],['admin-aturan','Aturan pencocokan','rule'],['admin-model','Model AI','brain']];
+function shell(cur,inner){
+ return top(true)+'<div class="adm view"><nav class="side" aria-label="Menu admin">'+AM.map(function(m){return '<a href="#'+m[0]+'" class="'+(m[0]===cur?'on':'')+'" '+(m[0]===cur?'aria-current="page"':'')+'>'+ic(m[2])+m[1]+'</a>'}).join('')+'</nav><main style="min-width:0" class="grid">'+inner+'</main></div>';
+}
+function vDash(){
+ var real=DB.cek.filter(function(c){return !c.contoh}).length,ex=DB.cek.length-real;
+ var counts=JENIS.map(function(j){return [j,DB.cek.filter(function(c){return c.jenis===j}).length]}),max=Math.max.apply(null,counts.map(function(x){return x[1]}).concat([1])),tot=DB.cek.length||1;
+ var col=['#5f8468','#d96b7c','#e0b25a','#9ab9a1','#c791a0'];
+ var acc=0,seg=counts.map(function(x,i){var f=x[1]/tot*100,s='<circle r="15.9" cx="21" cy="21" fill="none" stroke="'+col[i]+'" stroke-width="7" stroke-dasharray="'+f.toFixed(2)+' '+(100-f).toFixed(2)+'" stroke-dashoffset="'+(25-acc).toFixed(2)+'"/>';acc+=f;return s}).join('');
+ var recent=DB.cek.slice().sort(function(a,b){return b.waktu-a.waktu}).slice(0,5);
+ return shell('admin','<div><div class="eyebrow">Admin</div><h1 style="font-size:clamp(26px,4vw,34px)">Selamat datang, Admin</h1><p class="muted">Ringkasan data SkinCareCheck di peramban ini.</p></div>'+
+ '<div class="tiles"><div class="tile t1"><span class="tiny">Total pengecekan</span><b>'+DB.cek.length+'</b><span class="tiny muted">'+real+' nyata, '+ex+' contoh</span></div><div class="tile t2"><span class="tiny">Produk aktif</span><b>'+DB.produk.filter(function(p){return p.aktif}).length+'</b><span class="tiny muted">dari '+DB.produk.length+' produk</span></div><div class="tile t3"><span class="tiny">Kandungan</span><b>'+DB.kandungan.length+'</b><span class="tiny muted">terdaftar</span></div><div class="tile t4"><span class="tiny">Aturan pencocokan</span><b>'+DB.aturan.length+'</b><span class="tiny muted">dipakai mesin rekomendasi</span></div></div>'+
+ '<div class="two"><section class="card grid"><h3>Pengecekan menurut jenis kulit</h3>'+counts.map(function(x,i){return '<div class="hrow"><span>'+x[0]+'</span><div class="bar"><i style="width:'+(x[1]/max*100)+'%;background:'+col[i]+'"></i></div><span>'+x[1]+'</span></div>'}).join('')+'</section>'+
+ '<section class="card grid"><h3>Komposisi jenis kulit</h3><div class="donutbox"><svg width="150" height="150" viewBox="0 0 42 42" role="img" aria-label="Komposisi jenis kulit pengguna">'+seg+'<text x="21" y="22.5" text-anchor="middle" font-size="7" font-weight="700" fill="currentColor" style="font-family:var(--display)">'+DB.cek.length+'</text></svg><div class="legend">'+counts.map(function(x,i){return '<div><i style="background:'+col[i]+'"></i>'+x[0]+' · '+Math.round(x[1]/tot*100)+'%</div>'}).join('')+'</div></div></section></div>'+
+ '<section class="card grid"><h3>Pengecekan terbaru</h3><div class="tw"><table><thead><tr><th>Pengguna</th><th>Jenis kulit</th><th>Skor</th><th>Tanggal</th></tr></thead><tbody>'+recent.map(function(c){return '<tr><td>'+esc(c.nama||'Tanpa nama')+(c.contoh?' <span class="pill wr">contoh</span>':'')+'</td><td>'+esc(c.jenis||'-')+'</td><td>'+c.skor+'%</td><td>'+fmtDate(c.waktu)+'</td></tr>'}).join('')+'</tbody></table></div></section>'+
+ '<div><button class="btn ghost sm" data-act="resetdata">Kembalikan data awal</button></div>');
+}
+function kandCheckboxes(sel){return DB.kandungan.map(function(k){return '<label class="chip"><input type="checkbox" name="pk" value="'+k.id+'"'+(sel.indexOf(k.id)>=0?' checked':'')+'><span>'+esc(k.nama)+'</span></label>'}).join('')}
+function vProduk(){
+ var e=S.edit&&S.edit.t==='p'?S.edit:null,p=e&&e.id?DB.produk.filter(function(x){return x.id===e.id})[0]:null;
+ var form=e?'<form id="f-prod" class="card grid" novalidate><h3>'+(p?'Ubah produk':'Tambah produk')+'</h3><div class="two"><label class="f" for="pn">Nama produk<input class="in" id="pn" value="'+esc(p?p.nama:'')+'" maxlength="60"></label><label class="f" for="pj">Jenis produk<select class="in" id="pj">'+TIPE.map(function(t){return '<option'+(p&&p.jenis===t?' selected':'')+'>'+t+'</option>'}).join('')+'</select></label></div><label class="f" for="pd">Deskripsi<input class="in" id="pd" value="'+esc(p?p.ket:'')+'" maxlength="140"></label><fieldset class="fieldset"><legend>Kandungan produk</legend><div class="chips">'+kandCheckboxes(p?p.k:[])+'</div></fieldset><label class="chip" style="width:max-content"><input type="checkbox" id="pa"'+(!p||p.aktif?' checked':'')+'><span>Produk aktif</span></label>'+(e.err?'<div class="err" role="alert">'+esc(e.err)+'</div>':'')+'<div class="row"><button class="btn" type="submit">Simpan ke database</button><button class="btn ghost" type="button" data-act="canceledit">Batal</button></div></form>':'';
+ var rows=DB.produk.filter(function(x){return (S.filter==='Semua'||x.jenis===S.filter)&&x.nama.toLowerCase().indexOf(S.q.toLowerCase())>=0});
+ return shell('admin-produk','<div class="row"><div><div class="eyebrow">Admin</div><h1 style="font-size:clamp(26px,4vw,34px)">Kelola produk</h1></div><span class="spacer"></span><button class="btn ghost" data-act="impopen">'+ic('up')+'Impor dataset</button><button class="btn" data-act="addprod">'+ic('plus')+'Tambah produk</button></div>'+form+(S.imp?vImport():'')+
+ '<section class="card grid"><div class="row"><input class="in" id="q" style="max-width:260px" placeholder="Cari nama produk" value="'+esc(S.q)+'" aria-label="Cari produk"><div class="chips" id="flt">'+['Semua'].concat(TIPE).map(function(t){return '<label class="chip"><input type="radio" name="flt" value="'+t+'"'+(S.filter===t?' checked':'')+'><span>'+t+'</span></label>'}).join('')+'</div></div>'+
+ '<div class="tw"><table><thead><tr><th>Produk</th><th>Jenis</th><th>Kandungan</th><th>Status</th><th>Aksi</th></tr></thead><tbody>'+(rows.length?rows.slice(0,S.lim).map(function(x){var del=S.edit&&S.edit.t==='dp'&&S.edit.id===x.id;
+  return '<tr><td><b>'+esc(x.nama)+'</b><br><span class="tiny muted">'+esc(x.ket)+'</span></td><td>'+esc(x.jenis)+'</td><td><div class="kand">'+x.k.map(function(k){return '<span class="pill">'+esc(kn(k))+'</span>'}).join('')+'</div></td><td><span class="pill'+(x.aktif?'':' wr')+'">'+(x.aktif?'Aktif':'Nonaktif')+'</span></td><td><div class="acts">'+(del?'<button class="btn pink sm" data-act="delprod" data-id="'+x.id+'">Hapus</button><button class="btn ghost sm" data-act="canceledit">Batal</button>':'<button class="btn ghost sm" data-act="editprod" data-id="'+x.id+'" aria-label="Ubah '+esc(x.nama)+'">'+ic('edit')+'</button><button class="btn ghost sm" data-act="askdel" data-t="dp" data-id="'+x.id+'" aria-label="Hapus '+esc(x.nama)+'">'+ic('trash')+'</button>')+'</div></td></tr>'}).join(''):'<tr><td colspan="5" class="muted">Tidak ada produk yang cocok dengan pencarian.</td></tr>')+'</tbody></table></div>'+(rows.length>S.lim?'<div class="row"><button class="btn ghost sm" data-act="more">Tampilkan lebih banyak ('+(rows.length-S.lim)+' lagi)</button></div>':'')+'<p class="tiny muted">'+rows.length+' produk</p></section>');
+}
+function vKand(){
+ var e=S.edit&&S.edit.t==='k'?S.edit:null,k=e&&e.id?DB.kandungan.filter(function(x){return x.id===e.id})[0]:null;
+ var form=e?'<form id="f-kand" class="card grid" novalidate><h3>'+(k?'Ubah kandungan':'Tambah kandungan')+'</h3><label class="f" for="kn">Nama kandungan<input class="in" id="kn" value="'+esc(k?k.nama:'')+'" maxlength="50"></label><label class="f" for="kf">Fungsi kandungan<input class="in" id="kf" value="'+esc(k?k.fungsi:'')+'" maxlength="140"></label>'+(e.err?'<div class="err" role="alert">'+esc(e.err)+'</div>':'')+'<div class="row"><button class="btn" type="submit">Simpan ke database</button><button class="btn ghost" type="button" data-act="canceledit">Batal</button></div></form>':'';
+ return shell('admin-kandungan','<div class="row"><div><div class="eyebrow">Admin</div><h1 style="font-size:clamp(26px,4vw,34px)">Kandungan produk</h1></div><span class="spacer"></span><button class="btn ghost" data-act="imp2open" data-t="k">'+ic('up')+'Impor dataset</button><button class="btn" data-act="addkand">'+ic('plus')+'Tambah kandungan</button></div>'+form+(S.imp2&&S.imp2.t==='k'?vImport2():'')+
+ '<section class="card"><div class="tw"><table><thead><tr><th>Kandungan</th><th>Fungsi</th><th>Dipakai</th><th>Aksi</th></tr></thead><tbody>'+DB.kandungan.map(function(x){var n=DB.produk.filter(function(p){return p.k.indexOf(x.id)>=0}).length,del=S.edit&&S.edit.t==='dk'&&S.edit.id===x.id;
+  return '<tr><td><b>'+esc(x.nama)+'</b></td><td>'+esc(x.fungsi)+'</td><td>'+n+' produk</td><td><div class="acts">'+(del?'<button class="btn pink sm" data-act="delkand" data-id="'+x.id+'">Hapus</button><button class="btn ghost sm" data-act="canceledit">Batal</button>':'<button class="btn ghost sm" data-act="editkand" data-id="'+x.id+'" aria-label="Ubah '+esc(x.nama)+'">'+ic('edit')+'</button><button class="btn ghost sm" data-act="askdel" data-t="dk" data-id="'+x.id+'" aria-label="Hapus '+esc(x.nama)+'">'+ic('trash')+'</button>')+'</div></td></tr>'}).join('')+'</tbody></table></div></section>');
+}
+function sel(id,opts,v,any){return '<select class="in" id="'+id+'"><option value="">'+any+'</option>'+opts.map(function(o){return '<option'+(v===o?' selected':'')+'>'+o+'</option>'}).join('')+'</select>'}
+function vAturan(){
+ var e=S.edit&&S.edit.t==='a'?S.edit:null,a=e&&e.id?DB.aturan.filter(function(x){return x.id===e.id})[0]:null;
+ var form=e?'<form id="f-atur" class="card grid" novalidate><h3>'+(a?'Ubah aturan':'Tambah aturan')+'</h3><p class="tiny muted">Aturan berlaku jika semua target yang diisi cocok dengan data pengguna. Target kosong berarti bebas.</p><label class="f" for="ak">Kandungan yang direkomendasikan<select class="in" id="ak">'+DB.kandungan.map(function(k){return '<option value="'+k.id+'"'+(a&&a.k===k.id?' selected':'')+'>'+esc(k.nama)+'</option>'}).join('')+'</select></label><div class="two"><label class="f" for="ajk">Jenis kulit target'+sel('ajk',JENIS,a?a.jk:'','Semua jenis')+'</label><label class="f" for="akd">Kondisi target'+sel('akd',KOND,a?a.kondisi:'','Semua kondisi')+'</label><label class="f" for="ams">Masalah target'+sel('ams',MASALAH,a?a.masalah:'','Semua masalah')+'</label><label class="f" for="akb">Kebutuhan target'+sel('akb',BUTUH,a?a.kebutuhan:'','Semua kebutuhan')+'</label></div>'+(e.err?'<div class="err" role="alert">'+esc(e.err)+'</div>':'')+'<div class="row"><button class="btn" type="submit">Simpan ke database</button><button class="btn ghost" type="button" data-act="canceledit">Batal</button></div></form>':'';
+ return shell('admin-aturan','<div class="row"><div><div class="eyebrow">Admin</div><h1 style="font-size:clamp(26px,4vw,34px)">Aturan pencocokan</h1></div><span class="spacer"></span><button class="btn ghost" data-act="imp2open" data-t="a">'+ic('up')+'Impor dataset</button><button class="btn" data-act="addatur">'+ic('plus')+'Tambah aturan</button></div>'+form+(S.imp2&&S.imp2.t==='a'?vImport2():'')+
+ '<section class="card"><div class="tw"><table><thead><tr><th>Kandungan</th><th>Jenis kulit</th><th>Kondisi</th><th>Masalah</th><th>Kebutuhan</th><th>Aksi</th></tr></thead><tbody>'+DB.aturan.map(function(x){var del=S.edit&&S.edit.t==='da'&&S.edit.id===x.id;
+  return '<tr><td><b>'+esc(kn(x.k))+'</b></td><td>'+esc(x.jk||'Semua')+'</td><td>'+esc(x.kondisi||'Semua')+'</td><td>'+esc(x.masalah||'Semua')+'</td><td>'+esc(x.kebutuhan||'Semua')+'</td><td><div class="acts">'+(del?'<button class="btn pink sm" data-act="delatur" data-id="'+x.id+'">Hapus</button><button class="btn ghost sm" data-act="canceledit">Batal</button>':'<button class="btn ghost sm" data-act="editatur" data-id="'+x.id+'" aria-label="Ubah aturan">'+ic('edit')+'</button><button class="btn ghost sm" data-act="askdel" data-t="da" data-id="'+x.id+'" aria-label="Hapus aturan">'+ic('trash')+'</button>')+'</div></td></tr>'}).join('')+'</tbody></table></div></section>');
+}
+
+function aiTest(file){
+ AI.test=null;AI.testBusy=false;
+ if(!file||AI.status!=='ready')return render();
+ if(!/^image\//.test(file.type)){AI.test={err:'File bukan gambar.'};return render()}
+ AI.testBusy=true;render();
+ var url=URL.createObjectURL(file),im=new Image();
+ im.onload=function(){predictEl(im).then(function(r){AI.test={r:r,src:url};AI.testBusy=false;render()}).catch(function(e){AI.test={err:e.message||'Gagal memprediksi.'};AI.testBusy=false;render()})};
+ im.onerror=function(){AI.test={err:'Gambar tidak valid.'};AI.testBusy=false;render()};
+ im.src=url;
+}
+function vModel(){
+ var st=({none:['Belum dipasang','wr'],loading:['Memuat…','wr'],ready:['Siap dipakai',''],error:['Perlu dipasang ulang','wr']})[AI.status];
+ var cls=S.aiCls||(AI.classes.length?AI.classes.join(', '):'dry, normal, oily');
+ var info='<section class="card grid"><div class="row"><h3>Status model</h3><span class="pill'+(st[1]?' '+st[1]:'')+'">'+st[0]+'</span></div>'+
+  (AI.status==='ready'?'<p class="tiny muted">Kelas model: <b>'+AI.classes.map(function(c){return esc(c)+' → '+esc(mapJenis(c))}).join(', ')+'</b>. Model disimpan di peramban ini (IndexedDB), tidak dikirim ke server.</p>':'<p class="tiny muted">Latih model lewat notebook di bawah, lalu pasang hasilnya di sini. Tanpa model, web tetap berjalan memakai pilihan jenis kulit manual.</p>')+
+  (AI.msg?'<div class="err" role="alert">'+esc(AI.msg)+'</div>':'')+(S.aiMsg&&S.aiMsg!=='ok'?'<div class="err" role="alert">'+esc(S.aiMsg)+'</div>':'')+'</section>';
+ var inst='<section class="card grid"><h3>Pasang model</h3><p class="tiny muted">Pilih semua file dari folder <b>tfjs_skin_type</b> sekaligus: <b>model.json</b>, semua <b>group1-shard…bin</b>, dan <b>classes.json</b> (jika ada).</p>'+
+  '<label class="f" for="ai-files">File model<input class="in" id="ai-files" type="file" multiple accept=".json,.bin,application/json,application/octet-stream"></label>'+
+  '<label class="f" for="ai-cls">Urutan kelas (dipakai bila tidak ada classes.json)<input class="in" id="ai-cls" value="'+esc(cls)+'" placeholder="dry, normal, oily"></label><p class="tiny muted">Urutan harus sama dengan output <b>kelas:</b> di notebook, biasanya alfabetis: dry, normal, oily. Dry dibaca Kering, oily dibaca Berminyak.</p>'+
+  '<div class="row"><button class="btn" data-act="aiinstall"'+(AI.busy?' disabled':'')+'>'+(AI.busy?'<i class="spin"></i>Memasang…':ic('up')+'Pasang model')+'</button>'+(AI.status==='ready'||AI.status==='error'?'<button class="btn ghost" data-act="airemove">'+ic('trash')+'Hapus model</button>':'')+'</div></section>';
+ var test='';
+ if(AI.status==='ready'){
+  test='<section class="card grid"><h3>Uji dengan foto</h3><label class="btn ghost sm" for="ai-test" style="cursor:pointer;width:max-content">'+ic('cam')+'Pilih foto uji</label><input id="ai-test" type="file" accept="image/*" hidden>'+
+   (AI.testBusy?'<span class="tiny"><i class="spin"></i>Memprediksi…</span>':'')+
+   (AI.test&&AI.test.err?'<div class="err" role="alert">'+esc(AI.test.err)+'</div>':'')+
+   (AI.test&&AI.test.r?'<div class="row" style="align-items:flex-start"><img src="'+AI.test.src+'" alt="Foto uji" style="width:110px;height:110px;object-fit:cover;border-radius:14px"><div class="grid" style="flex:1;min-width:200px;gap:6px"><b>'+esc(AI.test.r.top.jenis)+' · '+Math.round(AI.test.r.top.p*100)+'%</b>'+aiBars(AI.test.r.list)+'</div></div>':'')+'</section>';
+ }
+ var how='<section class="card grid"><details class="how"><summary>Cara melatih model (notebook Colab)</summary><div class="grid" style="margin-top:10px"><ol class="tiny" style="margin:0;padding-left:18px;display:grid;gap:4px"><li>Buka Google Colab, buat notebook baru, tempel kode di bawah, jalankan.</li><li>Setelah selesai, unduh <b>tfjs_skin_type.zip</b> lalu ekstrak.</li><li>Kembali ke halaman ini, pilih semua file hasil ekstrak, klik <b>Pasang model</b>.</li></ol><p class="tiny muted">Kode ini sama dengan notebook awalmu, dengan dua perbaikan agar bisa dibuka di TensorFlow.js: memakai format Keras 2 (tf_keras) dan memindahkan augmentasi keluar dari model.</p><div class="row"><button class="btn ghost sm" data-act="aicopy">Salin kode</button></div><pre class="code" tabindex="0">'+esc(NB_CODE)+'</pre></div></details></section>';
+ return shell('admin-model','<div><div class="eyebrow">Admin</div><h1 style="font-size:clamp(26px,4vw,34px)">Model AI jenis kulit</h1><p class="muted">Klasifikasi foto wajah menjadi kulit kering, normal, atau berminyak memakai MobileNetV2 dari dataset Kaggle.</p></div>'+info+inst+test+how);
+}
+
+/* ---------- router ---------- */
+function route(){
+ var h=(location.hash||'#beranda').slice(1),html;
+ if(h.indexOf('admin')===0){
+  if(!S.admin||h==='admin-login'){html=h==='admin-login'||!S.admin?vLogin():vDash()}
+  else html=({admin:vDash,'admin-produk':vProduk,'admin-kandungan':vKand,'admin-aturan':vAturan,'admin-model':vModel}[h]||vDash)();
+ }else html=({beranda:vBeranda,cek:vCek,hasil:vHasil}[h]||vBeranda)();
+ $('#app').innerHTML=html;
+ if(!S._keep)window.scrollTo(0,0);S._keep=false;
+}
+function render(){S._keep=true;route()}
+window.addEventListener('hashchange',function(){S.edit=null;S.imp2=null;route()});
+
+/* ---------- event ---------- */
+function readDraft(){
+ var d=S.draft,f=$('#f-cek');if(!f)return;
+ d.nama=$('#nama').value.trim();
+ var j=$('input[name=jenis]:checked',f),k=$('input[name=kondisi]:checked',f);
+ d.jenis=j?j.value:'';d.kondisi=k?k.value:'';
+ d.masalah=$$('input[name=masalah]:checked',f).map(function(x){return x.value});
+ d.kebutuhan=$$('input[name=kebutuhan]:checked',f).map(function(x){return x.value});
+}
+function handleFoto(file){
+ S.fotoErr='';S.fotoOk=false;S.foto='';S.aiRes=null;S.aiErr='';S.aiBusy=false;
+ if(!file){return render()}
+ if(!/^image\/(jpeg|png|webp)$/.test(file.type)){S.fotoErr='Format foto tidak didukung. Unggah ulang dengan JPG, PNG, atau WebP.';return render()}
+ if(file.size>5*1024*1024){S.fotoErr='Ukuran foto lebih dari 5 MB. Pilih foto yang lebih kecil lalu unggah ulang.';return render()}
+ var fr=new FileReader();
+ fr.onerror=function(){S.fotoErr='Foto tidak bisa dibaca. Unggah ulang.';render()};
+ fr.onload=function(){var im=new Image();
+  im.onerror=function(){S.fotoErr='Foto tidak valid. Unggah ulang gambar wajah yang jelas.';render()};
+  im.onload=function(){
+   if(Math.min(im.width,im.height)<200){S.fotoErr='Foto terlalu kecil. Gunakan foto minimal 200 piksel di sisi terpendek.';return render()}
+   var cv=document.createElement('canvas'),s=Math.min(1,240/Math.max(im.width,im.height));cv.width=Math.round(im.width*s);cv.height=Math.round(im.height*s);
+   cv.getContext('2d').drawImage(im,0,0,cv.width,cv.height);S.foto=cv.toDataURL('image/jpeg',.8);S.fotoOk=true;
+   if(AI.status==='ready'){S.aiBusy=true;var tok=S.foto;render();
+    predictEl(im).then(function(r){if(S.foto!==tok)return;S.aiRes=r;S.aiBusy=false;rerenderAI()}).catch(function(e){if(S.foto!==tok)return;S.aiBusy=false;S.aiErr='Foto belum bisa dianalisis model AI: '+(e&&e.message?e.message:'terjadi kesalahan')+'.';rerenderAI()});
+   }else render()};
+  im.src=fr.result};
+ fr.readAsDataURL(file);
+}
+document.addEventListener('change',function(e){
+ var t=e.target;
+ if(t.id==='foto-up'||t.id==='foto-cam'){readDraft();handleFoto(t.files&&t.files[0]);return}
+ if(t.id==='ai-test'){aiTest(t.files&&t.files[0]);return}
+ if(t.id==='imp2-file'){imp2Read(t.files&&t.files[0]);return}
+ if(t.dataset&&t.dataset.imp2&&S.imp2){var k2=t.dataset.imp2;if(k2==='auto')S.imp2.auto=t.checked;else if(k2==='mode')S.imp2.mode=t.value;else S.imp2.map[k2]=t.value;imp2Compute();render();return}
+ if(t.id==='imp-file'){impRead(t.files&&t.files[0]);return}
+ if(t.dataset&&t.dataset.imp&&S.imp){var ky=t.dataset.imp;if(ky==='mode')S.imp.mode=t.value;else if(ky==='skip')S.imp.skip=t.checked;else S.imp.map[ky]=t.value;impCompute();render();return}
+ if(t.name==='flt'){S.filter=t.value;S.lim=30;render()}
+});
+document.addEventListener('input',function(e){
+ if(e.target.id==='ai-cls'){S.aiCls=e.target.value;return}
+ if(e.target.id==='q'){S.q=e.target.value;S.lim=30;var pos=e.target.selectionStart;render();var q=$('#q');if(q){q.focus();q.setSelectionRange(pos,pos)}}
+});
+document.addEventListener('submit',function(e){
+ e.preventDefault();var id=e.target.id;
+ if(id==='f-cek'){
+  readDraft();var d=S.draft;
+  if(!(d.jenis||d.kondisi||d.masalah.length||d.kebutuhan.length||(S.foto&&S.aiRes))){S.formErr='Isi minimal satu data kondisi kulit sebelum menjalankan analisis.';return render()}
+  S.formErr='';
+  var ai=(S.foto&&S.aiRes)?S.aiRes:null;
+  var c={id:DB.seq.c++,nama:d.nama,jenis:d.jenis||(ai?ai.top.jenis:''),jenisAI:!d.jenis&&!!ai,ai:ai?{jenis:ai.top.jenis,p:ai.top.p,list:ai.list.map(function(x){return {jenis:x.jenis,p:x.p}})}:null,kondisi:d.kondisi,masalah:d.masalah.slice(),kebutuhan:d.kebutuhan.slice(),foto:S.foto,waktu:Date.now(),contoh:false};
+  var a=analisis(c);c.skor=a.skor;DB.cek.push(c);
+  var en=engine(c);S.last={c:c,a:a,e:en};save();location.hash='#hasil';return;
+ }
+ if(id==='f-login'){
+  var u=$('#u').value.trim(),p=$('#pw').value;
+  if(u==='admin'&&p==='admin123'){S.admin=true;S.loginErr='';location.hash='#admin';route()}
+  else{S.loginErr='Username atau password salah. Periksa lalu coba lagi.';render()}
+  return;
+ }
+ if(id==='f-prod'){
+  var n=$('#pn').value.trim(),ks=$$('input[name=pk]:checked').map(function(x){return +x.value});
+  if(!n){S.edit.err='Nama produk wajib diisi.';return render()}
+  if(!ks.length){S.edit.err='Pilih minimal satu kandungan untuk produk ini.';return render()}
+  var o={nama:n,jenis:$('#pj').value,ket:$('#pd').value.trim()||'-',k:ks,aktif:$('#pa').checked};
+  if(S.edit.id){Object.assign(DB.produk.filter(function(x){return x.id===S.edit.id})[0],o)}else{o.id=DB.seq.p++;DB.produk.push(o)}
+  save();S.edit=null;render();toast('Data produk tersimpan');return;
+ }
+ if(id==='f-kand'){
+  var kn2=$('#kn').value.trim();if(!kn2){S.edit.err='Nama kandungan wajib diisi.';return render()}
+  var ko={nama:kn2,fungsi:$('#kf').value.trim()||'-'};
+  if(S.edit.id){Object.assign(DB.kandungan.filter(function(x){return x.id===S.edit.id})[0],ko)}else{ko.id=DB.seq.k++;DB.kandungan.push(ko)}
+  save();S.edit=null;render();toast('Data kandungan tersimpan');return;
+ }
+ if(id==='f-atur'){
+  var ao={k:+$('#ak').value,jk:$('#ajk').value,kondisi:$('#akd').value,masalah:$('#ams').value,kebutuhan:$('#akb').value};
+  if(!(ao.jk||ao.kondisi||ao.masalah||ao.kebutuhan)){S.edit.err='Isi minimal satu target agar aturan tidak berlaku untuk semua orang.';return render()}
+  if(S.edit.id){Object.assign(DB.aturan.filter(function(x){return x.id===S.edit.id})[0],ao)}else{ao.id=DB.seq.a++;DB.aturan.push(ao)}
+  save();S.edit=null;render();toast('Aturan tersimpan');return;
+ }
+});
+document.addEventListener('click',function(e){
+ var b=e.target.closest('[data-act]');if(!b)return;
+ var a=b.dataset.act,id=+b.dataset.id;
+ if(a==='theme')return theme();
+ if(a==='next'){S.slide=Math.min(SL.length-1,S.slide+1);return render()}
+ if(a==='resetform'){S.draft={nama:'',jenis:'',kondisi:'',masalah:[],kebutuhan:[]};S.foto='';S.fotoOk=false;S.fotoErr='';S.formErr='';S.aiRes=null;S.aiErr='';S.aiBusy=false;return render()}
+
+ if(a==='imp2open'){S.imp2={t:b.dataset.t,stage:'pick',err:''};return render()}
+ if(a==='imp2cancel'){S.imp2=null;return render()}
+ if(a==='imp2tpl'){var tt=b.dataset.t,blob=new Blob(['\ufeff'+(tt==='k'?TPL_K:TPL_A)],{type:'text/csv;charset=utf-8'}),u=URL.createObjectURL(blob),l=document.createElement('a');l.href=u;l.download=tt==='k'?'template_kandungan.csv':'template_aturan.csv';document.body.appendChild(l);l.click();setTimeout(function(){document.body.removeChild(l);URL.revokeObjectURL(u)},500);return}
+ if(a==='imp2go'){var J=S.imp2;if(!J||!J.res||!J.res.rows.length)return;var bak2=JSON.stringify(DB),n2=J.res.rows.length,msg;
+  if(J.t==='k'){J.res.rows.forEach(function(x){DB.kandungan.push({id:DB.seq.k++,nama:x.nama,fungsi:x.fungsi})});msg=n2+' kandungan berhasil diimpor'}
+  else{if(J.mode==='replace')DB.aturan=[];
+   var ids={};DB.kandungan.forEach(function(k){ids[k.nama.toLowerCase()]=k.id});
+   J.res.newK.forEach(function(nm){var id=DB.seq.k++;DB.kandungan.push({id:id,nama:nm,fungsi:'Ditambahkan otomatis dari dataset aturan.'});ids[nm.toLowerCase()]=id});
+   J.res.rows.forEach(function(x){DB.aturan.push({id:DB.seq.a++,k:ids[x.kn.toLowerCase()],jk:x.jk,kondisi:x.kondisi,masalah:x.masalah,kebutuhan:x.kebutuhan})});
+   msg=n2+' aturan berhasil diimpor'+(J.res.newK.length?' ('+J.res.newK.length+' kandungan baru dibuat)':'')}
+  save();if(!SAVE_OK){DB=JSON.parse(bak2);J.res=null;imp2Compute();render();return toast('Penyimpanan peramban penuh. Kurangi jumlah baris yang diimpor.')}
+  S.imp2=null;render();return toast(msg)}
+ if(a==='impopen'){S.imp={stage:'pick',err:''};return render()}
+ if(a==='impcancel'){S.imp=null;return render()}
+ if(a==='more'){S.lim+=30;return render()}
+ if(a==='impgo'){var I=S.imp;if(!I||!I.res||!I.res.rows.length)return;var bak=JSON.stringify(DB);if(I.mode==='replace')DB.produk=[];I.res.rows.forEach(function(p){p.id=DB.seq.p++;DB.produk.push(p)});save();if(!SAVE_OK){DB=JSON.parse(bak);S.imp.res=null;impCompute();render();return toast('Penyimpanan peramban penuh. Kurangi jumlah produk yang diimpor.')}var n=I.res.rows.length;S.imp=null;S.lim=30;render();return toast(n+' produk berhasil diimpor')}
+ if(a==='useai'){readDraft();if(S.aiRes)S.draft.jenis=S.aiRes.top.jenis;return render()}
+ if(a==='aiinstall'){var inp=$('#ai-files');var cl=$('#ai-cls');S.aiCls=cl?cl.value:S.aiCls;S.aiMsg='';AI.busy=true;render();installModel(inp&&inp.files,S.aiCls).then(function(){AI.busy=false;S.aiMsg='ok';render();toast('Model AI terpasang')}).catch(function(e){AI.busy=false;S.aiMsg='Gagal memasang model: '+(e&&e.message?e.message:'file tidak valid');render()});return}
+ if(a==='airemove'){removeModel().then(function(){S.aiMsg='';render();toast('Model AI dihapus')});return}
+ if(a==='aicopy'){try{navigator.clipboard.writeText(NB_CODE).then(function(){toast('Kode notebook disalin')},function(){toast('Salin manual dari kotak kode')})}catch(e){toast('Salin manual dari kotak kode')}return}
+ if(a==='logout'){S.admin=false;S.edit=null;location.hash='#beranda';return route()}
+ if(a==='canceledit'){S.edit=null;return render()}
+ if(a==='addprod'){S.edit={t:'p'};return render()}
+ if(a==='editprod'){S.edit={t:'p',id:id};return render()}
+ if(a==='addkand'){S.edit={t:'k'};return render()}
+ if(a==='editkand'){S.edit={t:'k',id:id};return render()}
+ if(a==='addatur'){S.edit={t:'a'};return render()}
+ if(a==='editatur'){S.edit={t:'a',id:id};return render()}
+ if(a==='askdel'){S.edit={t:b.dataset.t,id:id};return render()}
+ if(a==='delprod'){DB.produk=DB.produk.filter(function(x){return x.id!==id});save();S.edit=null;render();return toast('Produk dihapus')}
+ if(a==='delkand'){DB.kandungan=DB.kandungan.filter(function(x){return x.id!==id});DB.produk.forEach(function(p){p.k=p.k.filter(function(k){return k!==id})});DB.aturan=DB.aturan.filter(function(x){return x.k!==id});save();S.edit=null;render();return toast('Kandungan dan aturan terkait dihapus')}
+ if(a==='delatur'){DB.aturan=DB.aturan.filter(function(x){return x.id!==id});save();S.edit=null;render();return toast('Aturan dihapus')}
+ if(a==='resetdata'){DB=seed();save();S.last=null;render();return toast('Data awal dikembalikan')}
+});
+/* ---------- sinkronisasi Firebase Realtime Database (REST) ---------- */
+var FB_T=0,FB_TMR=null,FB_STAT='off';
+function fbNode(){return FB_URL.replace(/\/+$/,'')+'/skincarecheck.json'}
+function fbPush(){
+ if(!FB_URL)return;
+ clearTimeout(FB_TMR);
+ FB_TMR=setTimeout(function(){
+  var t=Date.now();
+  fetch(fbNode(),{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify({json:JSON.stringify(DB),t:t})})
+   .then(function(r){if(!r.ok)throw new Error(r.status);FB_T=t;FB_STAT='ok'})
+   .catch(function(){FB_STAT='err';toast('Gagal menyimpan ke Firebase. Data tetap tersimpan di peramban.')});
+ },600);
+}
+function fbPull(first){
+ if(!FB_URL)return;
+ fetch(fbNode()).then(function(r){if(!r.ok)throw new Error(r.status);return r.json()}).then(function(d){
+  FB_STAT='ok';
+  if(d&&d.json){
+   if(d.t<=FB_T)return;
+   var x=null;try{x=JSON.parse(d.json)}catch(e){}
+   if(x&&x.produk&&x.aturan){DB=x;FB_T=d.t;try{localStorage.setItem(KEY,JSON.stringify(DB))}catch(e){}
+    if(!S.edit&&!document.querySelector('#f-cek'))render();
+    if(first)toast('Terhubung ke Firebase')}
+  }else{ /* database masih kosong: unggah data awal */
+   var t=Date.now();
+   fetch(fbNode(),{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify({json:JSON.stringify(DB),t:t})}).then(function(){FB_T=t;if(first)toast('Firebase terhubung, data awal diunggah')})
+  }
+ }).catch(function(){FB_STAT='err';if(first)toast('Firebase tidak terjangkau. Memakai data peramban.')});
+}
+window.addEventListener('focus',function(){fbPull(false)});
+fbPull(true);
+route();
+initAI();
+})();
+</script>
+
+
+</body></html>
